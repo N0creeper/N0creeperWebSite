@@ -1,33 +1,166 @@
 <!doctype html>
-<html>
+<html lang="fr" data-theme="dark">
 
 <head>
-    <title>Le Hub</title>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080b12">
+    <meta name="description" content="Découvre les jeux, projets web et programmes de N0creeper.">
+
+    <title>Le Hub — N0creeper</title>
+
     <link rel="stylesheet" href="styles.css">
     <link rel="icon" href="../Images/favicon.ico">
+    <script src="script.js" defer></script>
 </head>
 
 <body>
-    <div id="container">
-        <h1>N0creeper WebSite</h1>
-        <button id="changelog-btn" class="changelog-btn">Changelog</button>
+    <main id="container">
+        <header class="topbar">
+            <a href="#" class="brand" aria-label="Accueil N0creeper">
+                <span class="brand-mark">N</span>
+                <span>N0CREEPER<span class="brand-dot">.</span></span>
+            </a>
 
-        <div id="filters"></div>
+            <div class="topbar-actions">
+                <button id="theme-toggle" class="icon-btn" type="button" aria-label="Activer le thème clair"
+                    title="Changer de thème">
+                    <span id="theme-icon" aria-hidden="true">☀</span>
+                </button>
 
-        <h2>Projets</h2>
-        <div id="cards-container" class="cards"></div>
-    </div>
+                <button id="changelog-btn" class="utility-btn" type="button">
+                    <span aria-hidden="true">↗</span> Changelog
+                </button>
+            </div>
+        </header>
 
-    <div id="changelog-modal" class="modal">
-        <div class="modal-content">
-            <h2>Changelog</h2>
-            <div id="changelog-list"></div>
-            <button id="close-changelog" class="filter-btn">Fermer</button>
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="status-dot"></span> MON UNIVERS NUMÉRIQUE</p>
+                <h1 id="hero-title">Bienvenue sur<br>N0creeper<span><br>WebSite</span></h1>
+                <p class="hero-description">
+                    Bienvenue sur mon hub. Retrouve ici mes jeux, mes expériences
+                    et mes projets de programmation, réunis au même endroit.
+                </p>
+
+                <a href="#projects-section" class="primary-btn">
+                    Explorer les projets <span aria-hidden="true">↓</span>
+                </a>
+            </div>
+
+        </section>
+
+        <section class="featured-section" aria-labelledby="featured-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">SÉLECTION</p>
+                    <h2 id="featured-title">Projet à la une</h2>
+                </div>
+                <span class="section-note">À découvrir</span>
+            </div>
+
+            <div id="featured-project"></div>
+        </section>
+
+        <section class="stats-grid" aria-label="Statistiques du hub">
+            <article class="stat-card">
+                <span class="stat-icon" aria-hidden="true">▦</span>
+                <div>
+                    <strong id="stat-projects">0</strong>
+                    <span>Projets</span>
+                </div>
+            </article>
+
+            <article class="stat-card">
+                <span class="stat-icon" aria-hidden="true">⌘</span>
+                <div>
+                    <strong id="stat-games">0</strong>
+                    <span>Jeux</span>
+                </div>
+            </article>
+
+            <article class="stat-card">
+                <span class="stat-icon" aria-hidden="true">♡</span>
+                <div>
+                    <strong id="stat-favorites">0</strong>
+                    <span>Favoris</span>
+                </div>
+            </article>
+        </section>
+
+        <section id="projects-section" class="projects-section" aria-labelledby="projects-title">
+            <div class="section-heading projects-heading">
+                <div>
+                    <p class="eyebrow">TOUT AU MÊME ENDROIT</p>
+                    <h2 id="projects-title">Mes projets<span class="heading-dot">.</span></h2>
+                </div>
+                <p id="project-count" class="project-count" aria-live="polite">0 projet</p>
+            </div>
+
+            <div class="toolbar">
+                <div id="filters" class="filters" aria-label="Filtres des projets">
+                    <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">Tout</button>
+                </div>
+
+                <button id="favorites-filter" class="favorites-filter" type="button" aria-pressed="false">
+                    <span aria-hidden="true">♡</span> Mes favoris
+                </button>
+            </div>
+
+            <div id="cards-container" class="cards"></div>
+
+            <div id="empty-message" class="empty-message" hidden>
+                <span class="empty-icon" aria-hidden="true">⌕</span>
+                <h3>Aucun projet ici</h3>
+                <p>Essaie une autre catégorie ou ajoute des favoris.</p>
+                <button id="reset-filters" class="secondary-btn" type="button">
+                    Afficher tous les projets
+                </button>
+            </div>
+        </section>
+
+        <footer class="site-footer">
+            <a href="#" class="footer-brand">N0CREEPER<span>.</span></a>
+            <p>Imaginé, codé et amélioré au fil des projets.</p>
+            <button id="footer-changelog" class="footer-link" type="button">
+                Historique des mises à jour
+            </button>
+        </footer>
+    </main>
+
+    <div id="details-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="details-title"
+        aria-hidden="true" tabindex="-1">
+        <div class="modal-content details-content">
+            <button class="close-btn" type="button" data-close="details"
+                aria-label="Fermer les détails">&times;</button>
+            <div id="details-body"></div>
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <div id="changelog-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="changelog-title"
+        aria-hidden="true" tabindex="-1">
+        <div class="modal-content changelog-content">
+            <div class="modal-heading">
+                <div>
+                    <p class="eyebrow">HISTORIQUE</p>
+                    <h2 id="changelog-title">Changelog<span class="heading-dot">.</span></h2>
+                    <p class="modal-description">Les mises à jour du Hub.</p>
+                </div>
+                <button class="close-btn" type="button" data-close="changelog"
+                    aria-label="Fermer le changelog">&times;</button>
+            </div>
+
+            <div id="changelog-list" class="changelog-list"></div>
+
+            <div class="modal-footer">
+                <button class="secondary-btn" type="button" data-close="changelog">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 
 </html>
