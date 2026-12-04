@@ -111,3 +111,44 @@ button:active {
 #hub:hover {
     background: #bb0000;
 }
+
+/* Les longs résultats restent dans l'écran */
+#result {
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+/* ================= Téléphone ================= */
+@media (max-width: 600px) {
+    #else {
+        padding: 10px;
+    }
+
+    #grosbloc {
+        width: 100%;
+        padding: 16px 8px;
+    }
+
+    #st {
+        font-size: 26px;
+    }
+
+    img {
+        width: 40px;
+        height: 40px;
+    }
+
+    button {
+        width: 46px;
+        height: 46px;
+        margin: 4px;
+    }
+
+    #c, #e, #p {
+        width: 100px;
+    }
+
+    #hub {
+        margin: 12px;
+    }
+}

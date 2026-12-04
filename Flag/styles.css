@@ -95,3 +95,31 @@ img {
     object-fit: cover;
     border-radius: 4px;
 }
+
+/* ================= Téléphone ================= */
+@media (max-width: 600px) {
+    #grosbloc {
+        width: 92%;
+        margin: 20px auto;
+        padding: 14px 12px 28px;
+    }
+
+    #titre {
+        font-size: 36px;
+    }
+
+    #text {
+        font-size: 22px;
+        margin-top: 0;
+    }
+
+    #start {
+        font-size: 30px;
+    }
+
+    .imagee {
+        width: 100%;
+        max-width: 330px;
+        height: 170px;
+    }
+}

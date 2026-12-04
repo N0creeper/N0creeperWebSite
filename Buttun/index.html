@@ -4,6 +4,7 @@
 <head>
     <title>Le jeu des boutons</title>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="styles.css">
     <link rel="icon" href="../Images/favicon.ico">
     <script src="script.js" defer></script>
@@ -15,14 +16,14 @@
             <button class="back">HUB</button>
         </a>
         <button class="back" id="back">&#127968;</button>
-        <span>Jeu créée en NSI (idée de Gabriel pour ceux qui le connaissent)</span>
+        <span>Jeu créé en NSI (idée de Gabriel pour ceux qui le connaissent)</span>
     </div>
     <div id="title">
-        <h1>Bienvenue sur je jeu des boutons</h1>
-        <p>Votre objectif de trouver la sortie parmi ce labyrinthe de boutons</p>
-        <p>Êtes vous prêts?</p>
+        <h1>Bienvenue sur le jeu des boutons</h1>
+        <p>Votre objectif : trouver la sortie parmi ce labyrinthe de boutons</p>
+        <p>Êtes-vous prêts ?</p>
         <input type="range" min="2" max="101" value="9" id="slider" class="slider">
-        <p id="output">Nombre de portes: 9</p>
+        <p id="output">Nombre de portes: 8</p>
         <button id="start">Commencer</button>
     </div>
     <div id="game">
@@ -42,7 +43,7 @@
         <button id="continue">Niveau suivant</button>
     </div>
     <div id="midfalse">
-        <p>Et non domage!</p>
+        <p>Et non, dommage !</p>
         <button id="restart">Retour Niveau 1 (les boutons ne changent pas)</button>
     </div>
     <div id="end">

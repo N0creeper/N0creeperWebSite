@@ -23,6 +23,14 @@ let scores = {
     LLCE: 0,
     LLCA: 0,
     Arts: 0,
+    BioEco: 0,
+    EPPCS: 0,
+};
+
+// Noms affichés dans les résultats (sinon on affiche la clé telle quelle)
+const NOMS = {
+    BioEco: "Biologie-Écologie (lycée agricole)",
+    EPPCS: "EPPCS (sport)",
 };
 
 const questions = [
@@ -516,25 +524,88 @@ const questions = [
             { E: { Arts: "-0.5", LLCE: "-0.25" } },
         ],
     },
+    {
+        Question: "La nature, l'agriculture ou les animaux t'attirent ?",
+        effet: [
+            { A: { BioEco: "1", SVT: "0.5" } },
+            { B: { BioEco: "0.5", SVT: "0.25" } },
+            { C: {} },
+            { D: { BioEco: "-0.25", SVT: "-0.25" } },
+            { E: { BioEco: "-0.5", SVT: "-0.25" } },
+        ],
+    },
+    {
+        Question: "Tu aimes les sorties sur le terrain pour observer, prélever ou mesurer ?",
+        effet: [
+            { A: { BioEco: "0.75", SVT: "0.5" } },
+            { B: { BioEco: "0.5", SVT: "0.25" } },
+            { C: {} },
+            { D: { BioEco: "-0.25", SVT: "-0.25" } },
+            { E: { BioEco: "-0.5", SVT: "-0.25" } },
+        ],
+    },
+    {
+        Question: "L'écologie et la protection de l'environnement te motivent ?",
+        effet: [
+            { A: { BioEco: "1", SVT: "0.25", HGGSP: "0.25" } },
+            { B: { BioEco: "0.5", SVT: "0.25" } },
+            { C: {} },
+            { D: { BioEco: "-0.25" } },
+            { E: { BioEco: "-0.5", SVT: "-0.25" } },
+        ],
+    },
+    {
+        Question: "Le sport occupe une grande place dans ta vie ?",
+        effet: [
+            { A: { EPPCS: "1", SVT: "0.25" } },
+            { B: { EPPCS: "0.5" } },
+            { C: {} },
+            { D: { EPPCS: "-0.25" } },
+            { E: { EPPCS: "-0.5" } },
+        ],
+    },
+    {
+        Question: "Tu t'intéresses à l'entraînement, à la santé et au fonctionnement du corps ?",
+        effet: [
+            { A: { EPPCS: "0.75", SVT: "0.5" } },
+            { B: { EPPCS: "0.5", SVT: "0.25" } },
+            { C: {} },
+            { D: { EPPCS: "-0.25", SVT: "-0.25" } },
+            { E: { EPPCS: "-0.5", SVT: "-0.25" } },
+        ],
+    },
+    {
+        Question: "Tu aimerais travailler dans le sport (coach, prof d'EPS, kiné…) ?",
+        effet: [
+            { A: { EPPCS: "1", SVT: "0.25" } },
+            { B: { EPPCS: "0.5" } },
+            { C: {} },
+            { D: { EPPCS: "-0.25" } },
+            { E: { EPPCS: "-0.5" } },
+        ],
+    },
 ];
 
+// Score le plus haut et le plus bas possibles pour chaque spécialité.
+// Pour chaque question, on prend la meilleure et la pire réponse
+// (une réponse qui ne cite pas la spécialité compte 0, comme « Neutre »).
+// Le résultat final place le score du joueur entre ces deux bornes :
+// 0 % = toutes les pires réponses, 100 % = toutes les meilleures.
 let maxScore = {};
-for (let s in scores) maxScore[s] = 0;
+let minScore = {};
+for (let s in scores) {
+    maxScore[s] = 0;
+    minScore[s] = 0;
+}
 
-for (let i = 0; i < questions.length; i++) {
-    let q = questions[i];
-    let bestEff = {};
-    for (let j = 0; j < q.effet.length; j++) {
-        let o = q.effet[j];
-        let key = Object.keys(o)[0];
-        for (let s in o[key]) {
-            let v = parseFloat(o[key][s]);
-            if (!bestEff[s] || v > bestEff[s]) bestEff[s] = v;
-        }
-    }
-    for (let s in bestEff) maxScore[s] += bestEff[s];
+for (let q of questions) {
     for (let s in scores) {
-        scores[s] = maxScore[s] * 0.25;
+        let valeurs = q.effet.map((o) => {
+            let reponse = o[Object.keys(o)[0]];
+            return s in reponse ? parseFloat(reponse[s]) : 0;
+        });
+        maxScore[s] += Math.max(...valeurs);
+        minScore[s] += Math.min(...valeurs);
     }
 }
 
@@ -571,9 +642,9 @@ function finish() {
     resDiv.innerHTML = "";
     let results = [];
     for (let s in scores) {
-        let p = 25 + (scores[s] / maxScore[s]) * 75;
-        if (p > 100) p = 100;
-        results.push({ subject: s, percent: p });
+        let ecart = maxScore[s] - minScore[s];
+        let p = ecart > 0 ? ((scores[s] - minScore[s]) / ecart) * 100 : 50;
+        results.push({ subject: NOMS[s] || s, percent: p });
     }
     results.sort((a, b) => b.percent - a.percent);
     results.forEach((r, index) => {

@@ -90,3 +90,34 @@ button:hover {
     font-weight: bold;
     color: #27ae60;
 }
+
+/* ================= Téléphone ================= */
+@media (max-width: 600px) {
+    #else {
+        padding: 10px;
+    }
+
+    h1 {
+        font-size: 2em;
+        text-align: center;
+    }
+
+    h2 {
+        font-size: 1.4em;
+    }
+
+    #Start,
+    #Question,
+    #Fin {
+        padding: 20px 16px;
+        margin: 10px 0;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    #Question button {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+    }
+}

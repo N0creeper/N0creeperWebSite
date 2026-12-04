@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a3eef7"/>
+      <stop offset="1" stop-color="#6ce9f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#fond)"/>
+
+  <!-- Carte de résultat -->
+  <rect x="190" y="70" width="420" height="310" rx="22" fill="#ffffff" stroke="#103636" stroke-width="5"/>
+  <text x="400" y="128" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#103636" letter-spacing="2">CALCULATEUR DE BAC</text>
+  <text x="400" y="225" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="88" font-weight="800" fill="#0b7a85">14,52</text>
+  <text x="400" y="262" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#3f6464">/20 · mention Bien</text>
+
+  <!-- Barre de progression avec l'objectif -->
+  <rect x="240" y="300" width="320" height="26" rx="8" fill="#d7f6fa" stroke="#103636" stroke-width="3"/>
+  <rect x="240" y="300" width="232" height="26" rx="8" fill="#0b7a85"/>
+  <rect x="494" y="294" width="6" height="38" rx="2" fill="#c0392b"/>
+
+  <!-- Petites étiquettes -->
+  <rect x="40" y="60" width="120" height="44" rx="10" fill="#ffffff" stroke="#103636" stroke-width="3"/>
+  <text x="100" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#103636">Général</text>
+  <rect x="640" y="160" width="120" height="44" rx="10" fill="#ffffff" stroke="#103636" stroke-width="3"/>
+  <text x="700" y="190" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#103636">STMG</text>
+  <rect x="40" y="300" width="120" height="44" rx="10" fill="#ffffff" stroke="#103636" stroke-width="3"/>
+  <text x="100" y="330" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#103636">STI2D</text>
+</svg>

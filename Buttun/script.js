@@ -5,7 +5,7 @@ let maxlevel = 10;
 let level = 1;
 function createboard() {
     for (let i = 0; i < maxlevel; i++) {
-        board.push(Math.floor(Math.random() * 8)+1);
+        board.push(Math.floor(Math.random() * buttons.length));
     }
 }
 let goodubutton;
@@ -49,7 +49,7 @@ function bad() {
 function end() {
     document.getElementById("end").style.display = "block";
     document.getElementById("game").style.display = "none";
-    document.getElementById("titleend").innerText = "BIEN JOUÉ VOUS ÊTES SORTI DU LABYRINTH DE " + (maxlevel-1) + " PORTES !!!";
+    document.getElementById("titleend").innerText = "BIEN JOUÉ, VOUS ÊTES SORTI DU LABYRINTHE DE " + (maxlevel-1) + " PORTES !!!";
 }
 function next() {
     document.getElementById("midtrue").style.display = "none";

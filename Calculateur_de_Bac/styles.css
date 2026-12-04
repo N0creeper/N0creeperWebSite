@@ -1,0 +1,550 @@
+/* ================= Thème (palette d'origine) ================= */
+:root {
+    --bg: #a3eef7;
+    --title: #103636;
+    --bg2: #6ce9f7;
+    --carte: #ffffff;
+    --texte: #103636;
+    --texte-doux: #3f6464;
+    --bordure: #103636;
+    --accent: #0b7a85;
+    --succes: #1d8a4e;
+    --alerte: #c07a00;
+    --danger: #c0392b;
+    --barre-fond: #d7f6fa;
+    --ombre: 0 2px 8px rgba(16, 54, 54, 0.15);
+}
+
+body.sombre {
+    --bg: #0e2426;
+    --title: #a3eef7;
+    --bg2: #1c4a4f;
+    --carte: #16353a;
+    --texte: #e3fbfd;
+    --texte-doux: #9cc7cb;
+    --bordure: #6ce9f7;
+    --accent: #6ce9f7;
+    --succes: #5fd394;
+    --alerte: #f2b84b;
+    --danger: #ff7b6b;
+    --barre-fond: #0e2426;
+    --ombre: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg);
+    color: var(--texte);
+    transition: background-color 0.2s, color 0.2s;
+}
+
+main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 16px 40px;
+}
+
+h1, h2, h3 {
+    color: var(--title);
+}
+
+.cachee {
+    display: none !important;
+}
+
+/* ================= En-tête ================= */
+#HEADER {
+    align-items: center;
+    display: flex;
+    gap: 20px;
+    color: var(--title);
+    font-size: larger;
+    padding: 10px 16px;
+    border-bottom: 2px solid var(--bordure);
+    margin-bottom: 16px;
+}
+
+.titre-site {
+    flex: 1;
+    margin: 0;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+#hub,
+.btn-accueil {
+    background-color: var(--bg2);
+    color: var(--title);
+    border-radius: 5px;
+    border: 2px solid var(--bordure);
+    font-size: larger;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 4px 12px;
+    text-decoration: none;
+}
+
+.btn-accueil {
+    background-color: var(--carte);
+    color: var(--texte);
+    font-size: medium;
+}
+
+#hub:hover,
+.btn-accueil:hover {
+    filter: brightness(1.08);
+}
+
+.btn-icone {
+    background: var(--bg2);
+    border: 2px solid var(--bordure);
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* ================= Boutons ================= */
+.btn {
+    background-color: var(--carte);
+    color: var(--texte);
+    border: 2px solid var(--bordure);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 15px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.btn:hover:not(:disabled) {
+    background-color: var(--bg2);
+}
+
+.btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.btn.principal {
+    background-color: var(--bg2);
+    color: var(--title);
+    font-weight: bold;
+}
+
+.btn.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.btn.petit {
+    padding: 4px 9px;
+    font-size: 13px;
+}
+
+/* ================= Accueil ================= */
+.sous-titre {
+    color: var(--texte-doux);
+}
+
+.barre-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+#liste-profils {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+}
+
+.carte {
+    background: var(--carte);
+    border: 2px solid var(--bordure);
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: var(--ombre);
+}
+
+.carte-profil h3 {
+    margin: 0 0 6px;
+}
+
+.carte-profil .infos {
+    color: var(--texte-doux);
+    font-size: 14px;
+    margin: 4px 0;
+}
+
+.carte-profil .note {
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--accent);
+    margin: 8px 0;
+}
+
+.carte-profil .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.carte-profil label.selection {
+    float: right;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.vide {
+    text-align: center;
+    color: var(--texte-doux);
+    padding: 30px;
+    border: 2px dashed var(--bordure);
+    border-radius: 10px;
+}
+
+.avertissement {
+    font-size: 13px;
+    color: var(--texte-doux);
+    margin-top: 30px;
+}
+
+/* ================= Assistant ================= */
+#progression {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+}
+
+#progression .pas {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--carte);
+    border: 1px solid var(--bordure);
+}
+
+#progression .pas.fait {
+    background: var(--accent);
+}
+
+.etape-numero {
+    color: var(--texte-doux);
+    font-size: 14px;
+    margin: 0;
+}
+
+#etape h2 {
+    margin-top: 4px;
+}
+
+.champ {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 14px;
+}
+
+.champ label {
+    font-weight: 600;
+}
+
+input[type="text"],
+input.champ-note,
+select {
+    font-family: inherit;
+    font-size: 15px;
+    padding: 7px 9px;
+    border: 2px solid var(--bordure);
+    border-radius: 6px;
+    background: var(--carte);
+    color: var(--texte);
+}
+
+input.champ-note {
+    width: 90px;
+}
+
+input.invalide {
+    border-color: var(--danger);
+    background: #ffe3df;
+    color: #5a0d05;
+}
+
+
+.grille-choix {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.choix {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 2px solid var(--bordure);
+    border-radius: 8px;
+    padding: 10px;
+    cursor: pointer;
+    background: var(--carte);
+}
+
+.choix:has(input:checked) {
+    background: var(--bg2);
+    color: var(--title);
+    font-weight: 600;
+}
+
+.choix.desactive {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.choix small {
+    display: block;
+    font-weight: normal;
+    color: var(--texte-doux);
+}
+
+.aide {
+    color: var(--texte-doux);
+    font-size: 14px;
+}
+
+.erreur {
+    color: var(--danger);
+    font-weight: 600;
+    min-height: 1.2em;
+}
+
+.navigation-etapes {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.info-sauvegarde {
+    font-size: 13px;
+    color: var(--texte-doux);
+}
+
+/* ================= Tableaux ================= */
+.tableau-conteneur {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+}
+
+th, td {
+    border-bottom: 1px solid var(--bordure);
+    padding: 7px 8px;
+    text-align: left;
+}
+
+th {
+    background: var(--bg2);
+    color: var(--title);
+}
+
+td.nombre, th.nombre {
+    text-align: right;
+}
+
+.badge {
+    display: inline-block;
+    font-size: 12px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    border: 1px solid currentColor;
+}
+
+.badge.reel {
+    color: var(--succes);
+}
+
+.badge.prevision {
+    color: var(--alerte);
+}
+
+/* ================= Résultats ================= */
+.resultat-principal {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.tuile {
+    background: var(--carte);
+    border: 2px solid var(--bordure);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+}
+
+.tuile .valeur {
+    font-size: 30px;
+    font-weight: bold;
+    color: var(--accent);
+}
+
+.tuile .libelle {
+    font-size: 14px;
+    color: var(--texte-doux);
+}
+
+.bloc {
+    margin-bottom: 16px;
+}
+
+.barre {
+    background: var(--barre-fond);
+    border: 1px solid var(--bordure);
+    border-radius: 6px;
+    height: 22px;
+    position: relative;
+    overflow: hidden;
+    margin: 6px 0 12px;
+}
+
+.barre .remplissage {
+    height: 100%;
+    background: var(--accent);
+}
+
+.barre .remplissage.cc {
+    background: var(--bg2);
+}
+
+.barre .repere {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--danger);
+}
+
+.repartition {
+    display: flex;
+    height: 26px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--bordure);
+}
+
+.repartition div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--title);
+}
+
+.positif {
+    color: var(--succes);
+    font-weight: 600;
+}
+
+.negatif {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+ul.conseils li {
+    margin-bottom: 6px;
+}
+
+/* ================= Responsive ================= */
+@media (max-width: 600px) {
+    #HEADER {
+        gap: 10px;
+        font-size: medium;
+    }
+
+    .navigation-etapes .info-sauvegarde {
+        display: none;
+    }
+
+    .resultat-principal {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .tuile {
+        padding: 10px 6px;
+    }
+
+    .tuile .valeur {
+        font-size: 22px;
+    }
+
+    th, td {
+        padding: 5px;
+        font-size: 14px;
+    }
+
+    input.champ-note {
+        width: 62px;
+    }
+}
+
+/* ================= Impression / PDF ================= */
+@media print {
+    #HEADER,
+    .barre-actions,
+    .pas-imprimer {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+        color: black;
+    }
+
+    .carte, .tuile {
+        box-shadow: none;
+        break-inside: avoid;
+    }
+}
+
+/* ================= EPS (une note par sport) ================= */
+.bloc-eps {
+    border: 2px dashed var(--bordure);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 10px 0 16px;
+}
+
+.bloc-eps h4 {
+    margin: 4px 0;
+    color: var(--title);
+}
+
+.ligne-eps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+}
+
+.ligne-case {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}

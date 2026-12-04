@@ -13,6 +13,24 @@ function ajouterChiffre(chiffre) {
   nombreactuel += chiffre;
   affichage.innerText = nombreactuel;
 }
+
+// Arrondit les erreurs de calcul des ordinateurs (0.1 + 0.2 = 0.3 et pas 0.30000000000000004)
+// et renvoie null si le résultat n'est pas un nombre (division par 0, etc.)
+function formater(nombre) {
+  if (!Number.isFinite(nombre)) return null;
+  return parseFloat(nombre.toPrecision(12)).toString();
+}
+
+// Affiche "Erreur" et remet la calculatrice à zéro
+function erreur() {
+  c();
+  affichage.innerText = "Erreur";
+}
+
+// Vrai si le nombre en cours est utilisable dans un calcul
+function nombreValide() {
+  return nombreactuel !== "" && nombreactuel !== "-";
+}
 document.getElementById("playButton").addEventListener("click", function () {
   const sound = document.getElementById("clickSound");
   sound.play();
@@ -50,8 +68,8 @@ function zero() {
 }
 
 function changerSigne() {
-  if (nombreactuel !== "") {
-    nombreactuel = (parseFloat(nombreactuel) * -1).toString();
+  if (nombreValide()) {
+    nombreactuel = formater(parseFloat(nombreactuel) * -1);
     affichage.innerText = nombreactuel;
   }
 }
@@ -67,17 +85,38 @@ function c() {
 }
 
 function v() {
-  if (!nombreactuel.includes(".")) {
-    nombreactuel += nombreactuel.length > 0 ? "." : "0.";
-    affichage.innerText = nombreactuel;
+  // Une virgule juste après un résultat commence un nouveau nombre
+  if (résultatAffiché) {
+    nombreactuel = "";
+    résultatAffiché = false;
   }
+  if (nombreactuel.includes(".")) return;
+  if (nombreactuel === "") nombreactuel = "0.";
+  else if (nombreactuel === "-") nombreactuel = "-0.";
+  else nombreactuel += ".";
+  affichage.innerText = nombreactuel;
 }
 
 function choisirOpérateur(op) {
-  if (so && nombreprécédent && nombreactuel) {
-    operation();
+  // "-" avant de taper un nombre : on commence un nombre négatif
+  if (op === "-" && nombreactuel === "" && !résultatAffiché && (so !== "" || nombreprécédent === "")) {
+    nombreactuel = "-";
+    affichage.innerText = nombreactuel;
+    return;
   }
-  if ((nombreactuel.length > 0 && so == "") || (résultatAffiché && so == "")) {
+  // Opérateur tapé deux fois de suite : on remplace le précédent
+  if (so && !nombreValide()) {
+    nombreactuel = "";
+    so = op;
+    signe.innerText = so;
+    affichage.innerText = "";
+    return;
+  }
+  if (so && nombreprécédent && nombreValide()) {
+    operation();
+    if (affichage.innerText === "Erreur") return;
+  }
+  if ((nombreValide() && so == "") || (résultatAffiché && so == "")) {
     if (résultatAffiché) {
       résultatAffiché = false;
     }
@@ -105,29 +144,27 @@ function diviser() {
 function puissance() {
   choisirOpérateur("^");
 }
+// Fonctions trigonométriques (angle en radians)
+function trigo(fonction) {
+  if (!nombreValide()) return;
+  const résultat = formater(fonction(parseFloat(nombreactuel)));
+  if (résultat === null) return erreur();
+  nombreactuel = résultat;
+  résultatAffiché = true;
+  affichage.innerText = nombreactuel;
+}
 function cos() {
-  if (nombreactuel) {
-    nombreactuel = Math.cos(parseFloat(nombreactuel)).toString();
-    affichage.innerText = nombreactuel;
-  }
+  trigo(Math.cos);
 }
 function sin() {
-  if (nombreactuel) {
-    nombreactuel = Math.sin(parseFloat(nombreactuel)).toString();
-    affichage.innerText = nombreactuel;
-  }
+  trigo(Math.sin);
 }
 function tan() {
-  if (nombreactuel) {
-    nombreactuel = Math.tan(parseFloat(nombreactuel)).toString();
-    affichage.innerText = nombreactuel;
-  }
+  trigo(Math.tan);
 }
 
 function operation() {
-  {
-  }
-  if (so && nombreprécédent && nombreactuel) {
+  if (so && nombreprécédent && nombreValide()) {
     const a = parseFloat(nombreprécédent);
     const b = parseFloat(nombreactuel);
     let résultat;
@@ -143,14 +180,16 @@ function operation() {
         résultat = a * b;
         break;
       case "÷":
-        résultat = b !== 0 ? a / b : "Erreur";
+        résultat = a / b; // division par 0 → Infinity → "Erreur"
         break;
       case "^":
         résultat = a ** b;
         break;
     }
 
-    nombreactuel = résultat.toString();
+    résultat = formater(résultat);
+    if (résultat === null) return erreur();
+    nombreactuel = résultat;
     nombreprécédent = "";
     so = "";
     résultatAffiché = true;
