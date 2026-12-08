@@ -1,832 +1,6 @@
 "use strict";
 
 /* =====================================================================
-   1. DONNÉES OFFICIELLES
-   ===================================================================== */
-
-// Voie technologique : même contrôle continu et mêmes épreuves pour toutes les séries,
-// seules les spécialités changent.
-// Contrôle continu : total 40 (les maths remplacent l'enseignement scientifique)
-const CC_TECHNO = [
-    { id: "hg", nom: "Histoire-Géographie", coefPremiere: 3, coefTerminale: 3 },
-    { id: "lva", nom: "Langue vivante A (avec ETLV)", coefPremiere: 3, coefTerminale: 3 },
-    { id: "lvb", nom: "Langue vivante B", coefPremiere: 3, coefTerminale: 3 },
-    { id: "speAbandonnee", nom: "Spécialité abandonnée", coefPremiere: 8, coefTerminale: 0 },
-    { id: "mathsTC", nom: "Mathématiques", coefPremiere: 3, coefTerminale: 3 },
-    { id: "emc", nom: "EMC", coefPremiere: 1, coefTerminale: 1 },
-    { id: "eps", nom: "EPS", coefPremiere: 0, coefTerminale: 6 },
-];
-
-// Épreuves : total 60 (Grand Oral 12 depuis l'épreuve anticipée de maths)
-const EPREUVES_TECHNO = [
-    { id: "francaisEcrit", nom: "Français écrit", coef: 5, annee: "premiere" },
-    { id: "francaisOral", nom: "Français oral", coef: 5, annee: "premiere" },
-    { id: "maths", nom: "Mathématiques (épreuve anticipée)", coef: 2, annee: "premiere" },
-    { id: "philo", nom: "Philosophie", coef: 4, annee: "terminale" },
-    { id: "oral", nom: "Grand Oral", coef: 12, annee: "terminale" },
-    { id: "spe1", nom: "Spécialité 1", coef: 16, annee: "terminale" },
-    { id: "spe2", nom: "Spécialité 2", coef: 16, annee: "terminale" },
-];
-
-const OPTIONS_TECHNO = [
-    { id: "artsOption", nom: "Arts", coefPremiere: 2, coefTerminale: 2 },
-    { id: "epsOption", nom: "EPS", coefPremiere: 2, coefTerminale: 2 },
-];
-
-// En voie technologique, les spécialités sont imposées
-function filiereTechno(nom, details) {
-    return {
-        nom: nom,
-        disponible: true,
-        controleContinu: CC_TECHNO,
-        epreuves: EPREUVES_TECHNO,
-        options: OPTIONS_TECHNO,
-        enseignementsSpecifiques: [],
-        ...details,
-    };
-}
-
-const FILIERES = {
-    generale: {
-        nom: "Bac Général",
-        disponible: true,
-
-        // Contrôle continu : total 40
-        // Chaque matière compte avec la moyenne annuelle de Première (coefPremiere)
-        // et celle de Terminale (coefTerminale). 0 = pas comptée cette année-là.
-        controleContinu: [
-            { id: "hg", nom: "Histoire-Géographie", coefPremiere: 3, coefTerminale: 3 },
-            { id: "lva", nom: "Langue vivante A", coefPremiere: 3, coefTerminale: 3 },
-            { id: "lvb", nom: "Langue vivante B", coefPremiere: 3, coefTerminale: 3 },
-            { id: "speAbandonnee", nom: "Spécialité abandonnée", coefPremiere: 8, coefTerminale: 0 },
-            { id: "es", nom: "Enseignement scientifique", coefPremiere: 3, coefTerminale: 3 },
-            { id: "emc", nom: "EMC", coefPremiere: 1, coefTerminale: 1 },
-            { id: "eps", nom: "EPS", coefPremiere: 0, coefTerminale: 6 },
-        ],
-
-        // Épreuves : total 60
-        epreuves: [
-            { id: "francaisEcrit", nom: "Français écrit", coef: 5, annee: "premiere" },
-            { id: "francaisOral", nom: "Français oral", coef: 5, annee: "premiere" },
-            { id: "maths", nom: "Mathématiques (épreuve anticipée)", coef: 2, annee: "premiere" },
-            { id: "philo", nom: "Philosophie", coef: 8, annee: "terminale" },
-            { id: "oral", nom: "Grand Oral", coef: 8, annee: "terminale" },
-            { id: "spe1", nom: "Spécialité 1", coef: 16, annee: "terminale" },
-            { id: "spe2", nom: "Spécialité 2", coef: 16, annee: "terminale" },
-        ],
-
-        specialites: [
-            { id: "maths", nom: "Mathématiques" },
-            { id: "pc", nom: "Physique-Chimie" },
-            { id: "nsi", nom: "NSI" },
-            { id: "ses", nom: "SES" },
-            { id: "si", nom: "SI" },
-            { id: "svt", nom: "SVT" },
-            { id: "hggsp", nom: "HGGSP" },
-            { id: "llcer", nom: "LLCER" },
-            { id: "hlp", nom: "Humanités, Littérature et Philosophie" },
-            { id: "arts", nom: "Arts" },
-            { id: "bioEco", nom: "Biologie-Écologie" },
-            { id: "llca", nom: "Langues, Littératures et Cultures de l'Antiquité" },
-            { id: "eppcs", nom: "Éducation physique, pratiques et culture sportives" },
-        ],
-
-        // Chaque option compte dans le contrôle continu avec un coefficient par année suivie
-        // (0 = l'option n'existe pas cette année-là).
-        options: [
-            // Options de Terminale uniquement
-            { id: "mathsExpertes", nom: "Maths expertes", coefPremiere: 0, coefTerminale: 2 },
-            { id: "mathsComplementaires", nom: "Maths complémentaires", coefPremiere: 0, coefTerminale: 2 },
-            { id: "dgemc", nom: "DGEMC", coefPremiere: 0, coefTerminale: 2 },
-            // Options suivies en Première et en Terminale
-            { id: "lvc", nom: "Langue vivante C", coefPremiere: 2, coefTerminale: 2 },
-            { id: "latin", nom: "Langues et cultures de l'Antiquité (latin)", coefPremiere: 3, coefTerminale: 3 },
-            { id: "grec", nom: "Langues et cultures de l'Antiquité (grec)", coefPremiere: 3, coefTerminale: 3 },
-            { id: "artsOption", nom: "Arts", coefPremiere: 2, coefTerminale: 2 },
-            { id: "epsOption", nom: "EPS", coefPremiere: 2, coefTerminale: 2 },
-            { id: "lsf", nom: "Langue des signes française", coefPremiere: 2, coefTerminale: 2 },
-        ],
-    },
-
-    stmg: filiereTechno("Bac STMG", {
-        specialites: [
-            { id: "sgn", nom: "Sciences de gestion et numérique" },
-            { id: "msgn", nom: "Management, sciences de gestion et numérique", specifique: true },
-            { id: "droitEco", nom: "Droit et économie" },
-        ],
-        speTerminaleImposees: ["msgn", "droitEco"],
-        speAbandonneeImposee: "sgn",
-        enseignementsSpecifiques: [
-            { id: "gf", nom: "Gestion et finance" },
-            { id: "mercatique", nom: "Mercatique (marketing)" },
-            { id: "rhc", nom: "Ressources humaines et communication" },
-            { id: "sig", nom: "Systèmes d'information de gestion" },
-        ],
-    }),
-
-    sti2d: filiereTechno("Bac STI2D", {
-        specialites: [
-            { id: "it", nom: "Innovation technologique" },
-            { id: "i2d", nom: "Ingénierie, innovation et développement durable (2I2D)", specifique: true },
-            { id: "pcm", nom: "Physique-chimie et mathématiques" },
-        ],
-        speTerminaleImposees: ["i2d", "pcm"],
-        speAbandonneeImposee: "it",
-        enseignementsSpecifiques: [
-            { id: "ac", nom: "Architecture et construction (AC)" },
-            { id: "ee", nom: "Énergies et environnement (EE)" },
-            { id: "itec", nom: "Innovation technologique et éco-conception (ITEC)" },
-            { id: "sin", nom: "Systèmes d'information et numérique (SIN)" },
-        ],
-    }),
-
-    stl: filiereTechno("Bac STL", {
-        specialites: [
-            { id: "biochimieBio", nom: "Biochimie-biologie" },
-            { id: "pcm", nom: "Physique-chimie et mathématiques" },
-            { id: "labo", nom: "Spécialité de laboratoire", specifique: true },
-        ],
-        speTerminaleImposees: ["pcm", "labo"],
-        speAbandonneeImposee: "biochimieBio",
-        // En STL, on choisit entre 2 spécialités de laboratoire (déjà en Première)
-        libelleSpecifique: "Ta spécialité de laboratoire",
-        enseignementsSpecifiques: [
-            { id: "bbb", nom: "Biochimie, biologie et biotechnologie" },
-            { id: "spcl", nom: "Sciences physiques et chimiques en laboratoire (SPCL)" },
-        ],
-    }),
-
-    st2s: filiereTechno("Bac ST2S", {
-        specialites: [
-            { id: "pcSante", nom: "Physique-chimie pour la santé" },
-            { id: "cbph", nom: "Chimie, biologie et physiopathologie humaines" },
-            { id: "stss", nom: "Sciences et techniques sanitaires et sociales" },
-        ],
-        speTerminaleImposees: ["cbph", "stss"],
-        speAbandonneeImposee: "pcSante",
-    }),
-
-    std2a: filiereTechno("Bac STD2A", {
-        // En Première : physique-chimie, outils et langages numériques, design et métiers d'art.
-        // Seule la physique-chimie est évaluée en contrôle continu (coef 8).
-        specialites: [
-            { id: "pc", nom: "Physique-chimie" },
-            { id: "amd", nom: "Analyse et méthodes en design" },
-            { id: "ccdma", nom: "Conception et création en design et métiers d'art" },
-        ],
-        speTerminaleImposees: ["amd", "ccdma"],
-        speAbandonneeImposee: "pc",
-    }),
-
-    sthr: filiereTechno("Bac STHR", {
-        specialites: [
-            { id: "esae", nom: "Enseignement scientifique alimentation-environnement" },
-            { id: "egh", nom: "Économie-gestion hôtelière" },
-            { id: "stcs", nom: "Sciences et technologies culinaires et des services – ESAE" },
-        ],
-        speTerminaleImposees: ["egh", "stcs"],
-        speAbandonneeImposee: "esae",
-    }),
-
-    // Bac du ministère de l'Agriculture : même découpage 40 / 60 que les autres bacs techno
-    stav: filiereTechno("Bac STAV", {
-        specialites: [
-            { id: "ts", nom: "Territoires et sociétés" },
-            { id: "gra", nom: "Gestion des ressources et de l'alimentation" },
-            { id: "tt", nom: "Territoires et technologie" },
-        ],
-        speTerminaleImposees: ["gra", "tt"],
-        speAbandonneeImposee: "ts",
-        options: [], // options propres à l'enseignement agricole, pas encore gérées
-    }),
-};
-
-const ANNEES = ["premiere", "terminale"];
-const NOMS_ANNEES = { premiere: "Première", terminale: "Terminale" };
-
-// Découpage de l'année : semestres ou trimestres
-const RYTHMES = {
-    semestres: {
-        nom: "Semestres",
-        periodes: [
-            { cle: "s1", nom: "1er semestre", court: "S1" },
-            { cle: "s2", nom: "2e semestre", court: "S2" },
-        ],
-    },
-    trimestres: {
-        nom: "Trimestres",
-        periodes: [
-            { cle: "t1", nom: "1er trimestre", court: "T1" },
-            { cle: "t2", nom: "2e trimestre", court: "T2" },
-            { cle: "t3", nom: "3e trimestre", court: "T3" },
-        ],
-    },
-};
-const CLES_PERIODES = ["s1", "s2", "t1", "t2", "t3"];
-
-// Tous les bulletins du profil, dans l'ordre chronologique
-function periodes(profil) {
-    const liste = [];
-    for (const annee of ANNEES) {
-        for (const p of RYTHMES[profil.rythme].periodes) {
-            liste.push({ annee: annee, cle: p.cle, court: p.court, nom: p.nom + " de " + NOMS_ANNEES[annee] });
-        }
-    }
-    return liste;
-}
-
-// situation = nombre de bulletins déjà reçus (0 = aucun)
-function situations(profil) {
-    return ["Aucun bulletin disponible", ...periodes(profil).map((p) => p.nom)];
-}
-
-const NB_SPORTS_MAX = 3;
-
-const MENTIONS = [
-    { seuil: 18, nom: "Très Bien avec félicitations du jury" },
-    { seuil: 16, nom: "Très Bien" },
-    { seuil: 14, nom: "Bien" },
-    { seuil: 12, nom: "Assez Bien" },
-    { seuil: 10, nom: "Admis (sans mention)" },
-    { seuil: 8, nom: "Second groupe (rattrapage)" },
-    { seuil: 0, nom: "Refusé" },
-];
-
-const OBJECTIFS = [
-    { valeur: 10, nom: "10/20 — obtenir le bac" },
-    { valeur: 12, nom: "12/20 — mention Assez Bien" },
-    { valeur: 14, nom: "14/20 — mention Bien" },
-    { valeur: 16, nom: "16/20 — mention Très Bien" },
-    { valeur: 18, nom: "18/20 — félicitations du jury" },
-];
-
-// Calendrier de la session 2027 (dates annoncées, à vérifier sur education.gouv.fr)
-const CALENDRIER_BAC = [
-    { nom: "Philosophie", debut: "2027-06-14" },
-    { nom: "Français écrit (épreuve anticipée)", debut: "2027-06-15" },
-    { nom: "Épreuves de spécialité", debut: "2027-06-16", fin: "2027-06-18" },
-    { nom: "Mathématiques (épreuve anticipée)", debut: "2027-06-21" },
-    { nom: "Grand Oral", debut: "2027-06-21", fin: "2027-07-02" },
-    { nom: "Résultats du bac", debut: "2027-07-06" },
-];
-
-// Profil d'exemple (bouton « Essayer avec un exemple » sur l'accueil)
-const PROFIL_TEST = {
-    nom: "Exemple",
-    prenom: "Élève",
-    filiere: "generale",
-    specialites: ["maths", "nsi"],
-    speAbandonnee: "pc",
-    options: ["mathsExpertes"],
-    objectif: 14,
-    rythme: "semestres",
-    situation: 3,
-    bulletins: {
-        premiere: {
-            s1: { hg: 13, lva: 15, lvb: 11, speAbandonnee: 12, es: 14, emc: 16 },
-            s2: { hg: 14, lva: 14, lvb: 12, speAbandonnee: 13, es: 15, emc: 17 },
-        },
-        terminale: {
-            s1: { hg: 12, lva: 16, lvb: 12, es: 13, emc: 15, mathsExpertes: 14 },
-            s2: { hg: 13, lva: 15, lvb: 13, es: 14, emc: 16, mathsExpertes: 15 },
-        },
-    },
-    // EPS : une note par sport pratiqué dans la période (Terminale)
-    eps: { s1: [17], s2: [16, 16.5] },
-    epreuves: { francaisEcrit: 11, francaisOral: 14, maths: 13, philo: 10, oral: 15, spe1: 14, spe2: 16 },
-    epreuvesObtenues: { francaisEcrit: true, francaisOral: true, maths: true },
-};
-
-/* =====================================================================
-   2. OUTILS
-   ===================================================================== */
-
-// Échappe un texte avant de l'insérer dans du HTML (noms saisis par l'utilisateur)
-function esc(texte) {
-    return String(texte ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-}
-
-// Formate un nombre à la française : 13.875 → "13,88"
-function fmt(nombre, decimales = 2) {
-    if (nombre === null || nombre === undefined || Number.isNaN(nombre)) return "—";
-    return nombre.toLocaleString("fr-FR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
-}
-
-// Lit une note saisie : "" → null, texte invalide ou hors [0;20] → undefined
-function lireNote(valeur) {
-    const texte = String(valeur).trim().replace(",", ".");
-    if (texte === "") return null;
-    const note = Number(texte);
-    if (Number.isNaN(note) || note < 0 || note > 20) return undefined;
-    return note;
-}
-
-function somme(liste, fonction) {
-    let total = 0;
-    for (const element of liste) total += fonction(element);
-    return total;
-}
-
-function genererId() {
-    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-}
-
-/* =====================================================================
-   3. MOTEUR DE CALCUL
-   ===================================================================== */
-
-// Moyenne pondérée d'une liste de { note, coef } (les notes manquantes sont ignorées)
-function moyennePonderee(lignes) {
-    let compteur = 0;
-    let coefs = 0;
-    for (const ligne of lignes) {
-        if (ligne.note === null || ligne.note === undefined) continue;
-        compteur += ligne.note * ligne.coef;
-        coefs += ligne.coef;
-    }
-    if (coefs === 0) {
-        return null;
-    }
-    return compteur / coefs;
-}
-
-function nomSpecialite(filiere, id) {
-    const spe = filiere.specialites.find((s) => s.id === id);
-    return spe ? spe.nom : "?";
-}
-
-// Matières du contrôle continu (+ options choisies) comptées une année donnée
-function matieresCC(profil, annee) {
-    const filiere = FILIERES[profil.filiere];
-    const nomDuCoef = annee === "premiere" ? "coefPremiere" : "coefTerminale";
-    const matieres = [];
-
-    for (const matiere of filiere.controleContinu) {
-        const coef = matiere[nomDuCoef];
-        if (coef === 0) continue;
-        let nom = matiere.nom;
-        if (matiere.id === "speAbandonnee" && profil.speAbandonnee) {
-            nom += " (" + nomSpecialite(filiere, profil.speAbandonnee) + ")";
-        }
-        matieres.push({ id: matiere.id, nom: nom, coef: coef });
-    }
-    for (const option of filiere.options) {
-        if (!profil.options.includes(option.id)) continue;
-        const coef = option[nomDuCoef];
-        if (coef === 0) continue;
-        matieres.push({ id: option.id, nom: "Option " + option.nom, coef: coef });
-    }
-    return matieres;
-}
-
-// Nom complet d'une spécialité de Terminale (avec l'enseignement spécifique en techno)
-function nomSpecialiteComplet(profil, id) {
-    const filiere = FILIERES[profil.filiere];
-    const spe = filiere.specialites.find((s) => s.id === id);
-    if (!spe) return "?";
-    const specifique = (filiere.enseignementsSpecifiques || []).find((e) => e.id === profil.enseignementSpecifique);
-    return spe.specifique && specifique ? spe.nom + " — " + specifique.nom : spe.nom;
-}
-
-// Épreuves du profil, avec le vrai nom des spécialités
-function epreuvesDuProfil(profil) {
-    const filiere = FILIERES[profil.filiere];
-    return filiere.epreuves.map((epreuve) => {
-        let nom = epreuve.nom;
-        if (epreuve.id === "spe1") nom = "Spécialité : " + nomSpecialiteComplet(profil, profil.specialites[0]);
-        if (epreuve.id === "spe2") nom = "Spécialité : " + nomSpecialiteComplet(profil, profil.specialites[1]);
-        return { ...epreuve, nom: nom };
-    });
-}
-
-// Le bulletin de cette période est-il déjà reçu (note réelle) ?
-function periodeReelle(profil, annee, cle) {
-    const index = periodes(profil).findIndex((p) => p.annee === annee && p.cle === cle);
-    return index < profil.situation;
-}
-
-function moyenneSimple(notes) {
-    return notes.length ? somme(notes, (n) => n) / notes.length : null;
-}
-
-// Notes d'EPS d'une période (une par sport), sans les cases vides
-function notesEps(profil, cle) {
-    return (profil.eps[cle] || []).filter((n) => n !== null && n !== undefined);
-}
-
-// Une ligne par moyenne annuelle (matière × année)
-// ajustements : notes testées avec les curseurs « et si… » ({ "cc:terminale:hg": 15, "ep:philo": 12 })
-function lignesControleContinu(profil, ajustements = {}) {
-    const lignes = [];
-    for (const annee of ANNEES) {
-        const periodesAnnee = periodes(profil).filter((p) => p.annee === annee);
-
-        for (const matiere of matieresCC(profil, annee)) {
-            const notes = [];
-            let prevision = false;
-            let nom = matiere.nom;
-
-            if (matiere.id === "eps") {
-                // EPS : moyenne de tous les sports de l'année (1 à 3), coef 6.
-                // Dispense totale : l'EPS est neutralisée (elle ne compte pas).
-                if (profil.dispenseEps) continue;
-                for (const p of periodesAnnee) {
-                    const notesPeriode = notesEps(profil, p.cle);
-                    notes.push(...notesPeriode);
-                    if (notesPeriode.length && !periodeReelle(profil, annee, p.cle)) prevision = true;
-                }
-                prevision = prevision || periodesAnnee.some((p) => !periodeReelle(profil, annee, p.cle));
-                nom += ` (moyenne de ${notes.length} sport${notes.length > 1 ? "s" : ""})`;
-            } else {
-                for (const p of periodesAnnee) {
-                    const note = profil.bulletins[annee][p.cle][matiere.id];
-                    if (note === null || note === undefined) continue;
-                    notes.push(note);
-                    if (!periodeReelle(profil, annee, p.cle)) prevision = true;
-                }
-                prevision = prevision || notes.length < periodesAnnee.length;
-            }
-
-            const cle = "cc:" + annee + ":" + matiere.id;
-            lignes.push({
-                type: "cc",
-                cle: cle,
-                id: matiere.id,
-                annee: annee,
-                nom: nom,
-                periode: NOMS_ANNEES[annee],
-                note: cle in ajustements ? ajustements[cle] : moyenneSimple(notes),
-                coef: matiere.coef,
-                prevision: prevision,
-            });
-        }
-    }
-    return lignes;
-}
-
-function lignesEpreuves(profil, ajustements = {}) {
-    return epreuvesDuProfil(profil).map((epreuve) => {
-        const cle = "ep:" + epreuve.id;
-        const note = cle in ajustements ? ajustements[cle] : profil.epreuves[epreuve.id];
-        return {
-            type: "epreuve",
-            cle: cle,
-            id: epreuve.id,
-            nom: epreuve.nom,
-            periode: "Épreuve (" + NOMS_ANNEES[epreuve.annee] + ")",
-            note: note === undefined ? null : note,
-            coef: epreuve.coef,
-            prevision: !profil.epreuvesObtenues[epreuve.id],
-        };
-    });
-}
-
-function mention(note) {
-    for (const m of MENTIONS) {
-        if (note >= m.seuil) return m.nom;
-    }
-    return "Refusé";
-}
-
-// Note uniforme à avoir aux épreuves restantes pour atteindre « cible »
-function noteMinimalePourCible(lignes, cible) {
-    const estRestante = (l) => l.type === "epreuve" && l.prevision;
-    const restantes = lignes.filter(estRestante);
-    const fixes = lignes.filter((l) => !estRestante(l) && l.note !== null);
-    const coefRestant = somme(restantes, (l) => l.coef);
-    if (coefRestant === 0) return null;
-    const coefTotal = coefRestant + somme(fixes, (l) => l.coef);
-    const pointsFixes = somme(fixes, (l) => l.note * l.coef);
-    return (cible * coefTotal - pointsFixes) / coefRestant;
-}
-
-function calculerResultat(profil, ajustements = {}) {
-    const cc = lignesControleContinu(profil, ajustements);
-    const ep = lignesEpreuves(profil, ajustements);
-    const toutes = [...cc, ...ep];
-    const avecNote = toutes.filter((l) => l.note !== null);
-
-    const noteFinale = moyennePonderee(toutes);
-    const coefTotal = somme(avecNote, (l) => l.coef);
-    const points = somme(avecNote, (l) => l.note * l.coef);
-
-    const resultat = {
-        lignes: toutes,
-        manquantes: toutes.filter((l) => l.note === null),
-        noteFinale: noteFinale,
-        mention: noteFinale === null ? "—" : mention(noteFinale),
-        points: points,
-        pointsMax: coefTotal * 20,
-        pourcentage: coefTotal ? (points / (coefTotal * 20)) * 100 : null,
-        coefTotal: coefTotal,
-        moyenneCC: moyennePonderee(cc),
-        moyenneEpreuves: moyennePonderee(ep),
-        coefCC: somme(cc.filter((l) => l.note !== null), (l) => l.coef),
-        coefEpreuves: somme(ep.filter((l) => l.note !== null), (l) => l.coef),
-        ecartObjectif: noteFinale === null ? null : noteFinale - profil.objectif,
-    };
-
-    // Prochaine mention et points manquants
-    if (noteFinale !== null) {
-        const seuils = [10, 12, 14, 16, 18];
-        const suivant = seuils.find((s) => s > noteFinale);
-        if (suivant !== undefined) {
-            resultat.mentionSuivante = {
-                seuil: suivant,
-                nom: mention(suivant),
-                pointsManquants: suivant * coefTotal - points,
-            };
-        }
-    }
-
-    // Matières où progresser rapporte le plus (+2 points sur une note prévue)
-    resultat.potentiel = avecNote
-        .filter((l) => l.prevision && l.note < 20)
-        .map((l) => ({ ...l, gain: (l.coef * Math.min(2, 20 - l.note)) / coefTotal }))
-        .sort((a, b) => b.gain - a.gain)
-        .slice(0, 5);
-
-    // Notes minimales aux épreuves restantes pour chaque palier + l'objectif
-    const cibles = [10, 12, 14, 16, 18];
-    if (!cibles.includes(profil.objectif)) cibles.push(profil.objectif);
-    cibles.sort((a, b) => a - b);
-    resultat.notesMinimales = cibles.map((cible) => ({
-        cible: cible,
-        note: noteMinimalePourCible(toutes, cible),
-    }));
-
-    return resultat;
-}
-
-// Raccourcis (utiles dans la console F12)
-function calculControleContinu(profil) {
-    return moyennePonderee(lignesControleContinu(profil));
-}
-function calculNoteFinale(profil) {
-    return calculerResultat(profil).noteFinale;
-}
-
-// Moyenne du contrôle continu de chaque bulletin, dans l'ordre (pour le graphique)
-function moyennesParPeriode(profil) {
-    return periodes(profil).map((p, i) => {
-        const lignes = matieresCC(profil, p.annee).map((m) => {
-            let note = profil.bulletins[p.annee][p.cle][m.id];
-            if (m.id === "eps") note = profil.dispenseEps ? null : moyenneSimple(notesEps(profil, p.cle));
-            return { note: note, coef: m.coef };
-        });
-        return {
-            court: p.court + (p.annee === "premiere" ? " 1re" : " Tle"),
-            nom: p.nom,
-            note: moyennePonderee(lignes),
-            reel: i < profil.situation,
-        };
-    });
-}
-
-/* ---------- Curseurs « et si… » ---------- */
-
-// Ce qui compose une moyenne annuelle du contrôle continu :
-// les notes déjà reçues (fixes) et les « emplacements » encore prévisionnels qu'un curseur peut remplir
-function decomposerCC(profil, annee, id) {
-    const periodesAnnee = periodes(profil).filter((p) => p.annee === annee);
-    const reelles = [];
-    const emplacements = []; // { cle, index } (index = numéro du sport pour l'EPS)
-
-    for (const p of periodesAnnee) {
-        const reelle = periodeReelle(profil, annee, p.cle);
-        if (id === "eps") {
-            const notes = profil.eps[p.cle] || [];
-            if (reelle) reelles.push(...notesEps(profil, p.cle));
-            else notes.forEach((_, index) => emplacements.push({ cle: p.cle, index: index }));
-        } else {
-            const note = profil.bulletins[annee][p.cle][id];
-            if (reelle) {
-                if (note !== null && note !== undefined) reelles.push(note);
-            } else {
-                emplacements.push({ cle: p.cle });
-            }
-        }
-    }
-    // EPS sans aucun sport prévu : on en ajoutera un dans la dernière période à venir
-    if (id === "eps" && emplacements.length === 0) {
-        const aVenir = periodesAnnee.filter((p) => !periodeReelle(profil, annee, p.cle));
-        if (aVenir.length) emplacements.push({ cle: aVenir[aVenir.length - 1].cle, index: 0, nouveau: true });
-    }
-    return { somme: somme(reelles, (n) => n), nombre: reelles.length, emplacements: emplacements };
-}
-
-// Une ligne de résultat peut-elle être testée avec un curseur ? Si oui, entre quelles notes ?
-function bornesCurseur(profil, ligne) {
-    if (ligne.type === "epreuve") {
-        return profil.epreuvesObtenues[ligne.id] ? null : { min: 0, max: 20 };
-    }
-    const d = decomposerCC(profil, ligne.annee, ligne.id);
-    const k = d.emplacements.length;
-    if (k === 0) return null; // tous les bulletins de l'année sont déjà reçus
-    const n = d.nombre + k;
-    // Arrondi au dixième (le pas du curseur) pour que les valeurs tombent juste : 17 et pas 16,97
-    return { min: Math.ceil((d.somme / n) * 10) / 10, max: Math.floor(((d.somme + 20 * k) / n) * 10) / 10 };
-}
-
-// « Garder ces notes » : écrit les notes des curseurs dans le profil.
-// Pour le contrôle continu, on remplit les bulletins à venir de façon à obtenir la moyenne choisie.
-function appliquerAjustements(profil, ajustements) {
-    const arrondir = (note) => Math.round(Math.min(20, Math.max(0, note)) * 100) / 100;
-    for (const [cle, valeur] of Object.entries(ajustements)) {
-        const morceaux = cle.split(":");
-        if (morceaux[0] === "ep") {
-            profil.epreuves[morceaux[1]] = valeur;
-            continue;
-        }
-        const annee = morceaux[1];
-        const id = morceaux[2];
-        const d = decomposerCC(profil, annee, id);
-        const k = d.emplacements.length;
-        if (k === 0) continue;
-        const note = arrondir((valeur * (d.nombre + k) - d.somme) / k);
-        for (const e of d.emplacements) {
-            if (id === "eps") {
-                if (e.nouveau) profil.eps[e.cle] = [note];
-                else profil.eps[e.cle][e.index] = note;
-            } else {
-                profil.bulletins[annee][e.cle][id] = note;
-            }
-        }
-    }
-}
-
-/* =====================================================================
-   4. STOCKAGE (localStorage) ET PROFILS
-   ===================================================================== */
-
-const CLE_PROFILS = "calcbac-profils";
-const CLE_THEME = "calcbac-theme";
-
-function nouveauProfil() {
-    return {
-        id: genererId(),
-        nom: "",
-        prenom: "",
-        filiere: "generale",
-        specialites: [],
-        speAbandonnee: "",
-        options: [],
-        objectif: 10,
-        rythme: "semestres",
-        situation: 0,
-        bulletins: {
-            premiere: { s1: {}, s2: {}, t1: {}, t2: {}, t3: {} },
-            terminale: { s1: {}, s2: {}, t1: {}, t2: {}, t3: {} },
-        },
-        // EPS (Terminale) : par période, une note par sport → { s1: [14, 16], s2: [15] }
-        eps: {},
-        dispenseEps: false,
-        enseignementSpecifique: "",
-        epreuves: {},
-        epreuvesObtenues: {},
-        noteEstimee: null,
-        dateModif: new Date().toISOString(),
-    };
-}
-
-// Change la filière en gardant uniquement les choix compatibles
-// (en voie technologique, les spécialités sont imposées)
-function appliquerFiliere(profil, idFiliere) {
-    profil.filiere = idFiliere;
-    const filiere = FILIERES[idFiliere];
-    const idsSpe = filiere.specialites.map((s) => s.id);
-
-    if (filiere.speTerminaleImposees) {
-        profil.specialites = [...filiere.speTerminaleImposees];
-        profil.speAbandonnee = filiere.speAbandonneeImposee;
-    } else {
-        profil.specialites = profil.specialites.filter((id) => idsSpe.includes(id)).slice(0, 2);
-        if (!idsSpe.includes(profil.speAbandonnee) || profil.specialites.includes(profil.speAbandonnee)) {
-            profil.speAbandonnee = "";
-        }
-    }
-    profil.options = profil.options.filter((id) => filiere.options.some((o) => o.id === id));
-    if (!(filiere.enseignementsSpecifiques || []).some((e) => e.id === profil.enseignementSpecifique)) {
-        profil.enseignementSpecifique = "";
-    }
-}
-
-// Complète un profil (importé ou ancien) avec les champs manquants
-function normaliserProfil(source) {
-    const profil = nouveauProfil();
-    if (!source || typeof source !== "object") return profil;
-
-    if (typeof source.nom === "string") profil.nom = source.nom;
-    if (typeof source.prenom === "string") profil.prenom = source.prenom;
-    if (Array.isArray(source.specialites)) profil.specialites = source.specialites.filter((id) => typeof id === "string");
-    if (typeof source.speAbandonnee === "string") profil.speAbandonnee = source.speAbandonnee;
-    if (Array.isArray(source.options)) profil.options = source.options.filter((id) => typeof id === "string");
-    if (typeof source.enseignementSpecifique === "string") profil.enseignementSpecifique = source.enseignementSpecifique;
-    appliquerFiliere(profil, FILIERES[source.filiere]?.disponible ? source.filiere : "generale");
-
-    const objectif = lireNote(source.objectif ?? "");
-    if (objectif !== null && objectif !== undefined) profil.objectif = objectif;
-    if (RYTHMES[source.rythme]) profil.rythme = source.rythme;
-    const nbPeriodes = periodes(profil).length;
-    if (Number.isInteger(source.situation) && source.situation >= 0 && source.situation <= nbPeriodes) {
-        profil.situation = source.situation;
-    }
-
-    for (const annee of ANNEES) {
-        for (const cle of CLES_PERIODES) {
-            const notes = source.bulletins?.[annee]?.[cle];
-            if (!notes || typeof notes !== "object") continue;
-            for (const [id, valeur] of Object.entries(notes)) {
-                const note = lireNote(valeur ?? "");
-                if (note === null || note === undefined) continue;
-                if (id === "eps" && annee === "terminale") {
-                    // Ancien format : une seule note d'EPS par période → 1 sport
-                    if (!source.eps) profil.eps[cle] = [note];
-                } else {
-                    profil.bulletins[annee][cle][id] = note;
-                }
-            }
-        }
-    }
-    if (source.eps && typeof source.eps === "object") {
-        for (const cle of CLES_PERIODES) {
-            if (!Array.isArray(source.eps[cle])) continue;
-            profil.eps[cle] = source.eps[cle].slice(0, NB_SPORTS_MAX).map((valeur) => {
-                const note = lireNote(valeur ?? "");
-                return note === undefined ? null : note;
-            });
-        }
-    }
-    profil.dispenseEps = Boolean(source.dispenseEps);
-    if (source.epreuves && typeof source.epreuves === "object") {
-        for (const [id, valeur] of Object.entries(source.epreuves)) {
-            const note = lireNote(valeur ?? "");
-            if (note !== null && note !== undefined) profil.epreuves[id] = note;
-        }
-    }
-    if (source.epreuvesObtenues && typeof source.epreuvesObtenues === "object") {
-        for (const [id, valeur] of Object.entries(source.epreuvesObtenues)) {
-            profil.epreuvesObtenues[id] = Boolean(valeur);
-        }
-    }
-    if (typeof source.dateModif === "string") profil.dateModif = source.dateModif;
-    if (typeof source.id === "string") profil.id = source.id;
-    profil.noteEstimee = calculerResultat(profil).noteFinale;
-    return profil;
-}
-
-function chargerProfils() {
-    try {
-        const donnees = JSON.parse(localStorage.getItem(CLE_PROFILS) || "[]");
-        return Array.isArray(donnees) ? donnees.map(normaliserProfil) : [];
-    } catch (erreur) {
-        console.error("Profils illisibles dans le localStorage", erreur);
-        return [];
-    }
-}
-
-function sauvegarderProfils() {
-    localStorage.setItem(CLE_PROFILS, JSON.stringify(profils));
-}
-
-// À appeler après chaque modification d'un profil (sauvegarde automatique)
-function enregistrer(profil) {
-    profil.dateModif = new Date().toISOString();
-    profil.noteEstimee = calculerResultat(profil).noteFinale;
-    sauvegarderProfils();
-}
-
-function nomAffiche(profil) {
-    const nom = (profil.prenom + " " + profil.nom).trim();
-    return nom || "Simulation sans nom";
-}
-
-function telechargerJSON(donnees, nomFichier) {
-    const blob = new Blob([JSON.stringify(donnees, null, 2)], { type: "application/json" });
-    const lien = document.createElement("a");
-    lien.href = URL.createObjectURL(blob);
-    lien.download = nomFichier;
-    document.body.appendChild(lien);
-    lien.click();
-    lien.remove();
-    setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
-}
-
-function nomFichier(profil) {
-    const base = nomAffiche(profil)
-        .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
-        .replace(/[^a-zA-Z0-9]+/g, "-")
-        .toLowerCase();
-    return "calcbac-" + base + ".json";
-}
-
-/* =====================================================================
    5. ÉTAT ET NAVIGATION
    ===================================================================== */
 
@@ -935,8 +109,18 @@ function afficherCompteARebours() {
                     <span class="quand">${quand(e)}</span>
                 </li>`).join("")}
             </ul>
-            <p class="aide">Bac 2027 : dates annoncées, à vérifier sur education.gouv.fr.</p>
+            <button class="btn petit btn-calendrier" type="button" aria-expanded="false">Voir tout le calendrier</button>
+            <p class="aide">Bac 2027, métropole : calendrier officiel (Bulletin officiel du 25 août 2026).</p>
         </div>`;
+
+    // Sur mobile, la liste est repliée : le bouton l'ouvre / la ferme
+    const carte = conteneur.querySelector(".compte-a-rebours");
+    const bouton = carte.querySelector(".btn-calendrier");
+    bouton.addEventListener("click", () => {
+        const ouvert = carte.classList.toggle("ouvert");
+        bouton.setAttribute("aria-expanded", String(ouvert));
+        bouton.textContent = ouvert ? "Masquer le calendrier" : "Voir tout le calendrier";
+    });
 }
 
 function carteProfil(profil) {
@@ -1049,7 +233,7 @@ document.getElementById("input-import").addEventListener("change", async (evenem
 
 document.getElementById("btn-comparer").addEventListener("click", () => {
     const choisis = profils.filter((p) => selectionComparaison.has(p.id));
-    const resultats = choisis.map(calculerResultat);
+    const resultats = choisis.map((p) => calculerResultat(p));
     const cellules = (fonction) => choisis.map((p, i) => `<td class="nombre">${fonction(p, resultats[i])}</td>`).join("");
     const filiere = (p) => FILIERES[p.filiere];
 
@@ -1069,6 +253,7 @@ document.getElementById("btn-comparer").addEventListener("click", () => {
                     <tr><td>Écart avec l'objectif</td>${cellules((p, r) => texteEcart(r.ecartObjectif))}</tr>
                 </table>
             </div>
+            ${htmlGraphiqueComparaison(choisis)}
         </div>`;
 });
 
@@ -1780,6 +965,7 @@ function afficherResultats(profil, apercu = false) {
                 <tr><td>${fmt(n.cible, n.cible % 1 ? 1 : 0)}/20 — ${esc(mention(n.cible))}${n.cible === profil.objectif ? " <strong>(ton objectif)</strong>" : ""}</td>
                     <td>${texteNoteMinimale(n.note)}</td></tr>`).join("")}
             </table></div>`;
+        html += htmlMinimumParEpreuve(profil, r, restantes);
     } else {
         html += `<p class="aide">Toutes tes épreuves sont marquées comme obtenues : plus de note minimale à calculer.</p>`;
     }
@@ -1795,17 +981,20 @@ function afficherResultats(profil, apercu = false) {
 
 /* ---------- Graphique d'évolution (SVG fait main) ---------- */
 
-function htmlGraphique(profil) {
-    const points = moyennesParPeriode(profil);
-    const avecNote = points.filter((p) => p.note !== null);
-    if (avecNote.length < 2) return "";
+// Couleurs des courbes quand on compare plusieurs simulations
+const COULEURS_COURBES = ["var(--accent)", "#e67e22", "#8e44ad", "#d6336c", "#2f9e44", "#5c7cfa"];
 
-    const L = 640, H = 260;                       // taille du dessin
+// Dessine un graphique SVG. series = [{ nom, couleur, points: [{ position, note, reel, titre }] }]
+// position va de 0 (début de Première) à 2 (fin de Terminale)
+function svgGraphique({ series, etiquettes, objectif = null, description }) {
+    const notes = series.flatMap((s) => s.points.filter((p) => p.note !== null).map((p) => p.note));
+    if (objectif !== null) notes.push(objectif);
+
+    const L = 640, H = 260;
     const marge = { gauche: 38, droite: 16, haut: 16, bas: 34 };
-    const notes = [...avecNote.map((p) => p.note), profil.objectif];
     const yMin = Math.max(0, Math.floor(Math.min(...notes)) - 2);
     const yMax = Math.min(20, Math.ceil(Math.max(...notes)) + 2);
-    const x = (i) => marge.gauche + (i * (L - marge.gauche - marge.droite)) / (points.length - 1);
+    const x = (position) => marge.gauche + (position / 2) * (L - marge.gauche - marge.droite);
     const y = (note) => marge.haut + ((yMax - note) * (H - marge.haut - marge.bas)) / (yMax - yMin);
 
     let svg = "";
@@ -1814,31 +1003,89 @@ function htmlGraphique(profil) {
         svg += `<line class="grille" x1="${marge.gauche}" x2="${L - marge.droite}" y1="${y(n)}" y2="${y(n)}"/>
                 <text class="axe" x="${marge.gauche - 8}" y="${y(n) + 4}" text-anchor="end">${n}</text>`;
     }
-    // Objectif
-    svg += `<line class="objectif" x1="${marge.gauche}" x2="${L - marge.droite}" y1="${y(profil.objectif)}" y2="${y(profil.objectif)}"/>
-            <text class="objectif-texte" x="${L - marge.droite}" y="${y(profil.objectif) - 6}" text-anchor="end">objectif ${fmt(profil.objectif, 0)}</text>`;
-    // Segments entre deux bulletins notés (pointillés si on arrive sur une prévision)
-    for (let i = 1; i < points.length; i++) {
-        const a = points[i - 1], b = points[i];
-        if (a.note === null || b.note === null) continue;
-        svg += `<line class="courbe ${b.reel ? "" : "prevue"}" x1="${x(i - 1)}" y1="${y(a.note)}" x2="${x(i)}" y2="${y(b.note)}"/>`;
+    for (const e of etiquettes) {
+        svg += `<text class="axe" x="${x(e.position)}" y="${H - 10}" text-anchor="middle">${esc(e.texte)}</text>`;
     }
-    // Points et légendes
-    points.forEach((p, i) => {
-        svg += `<text class="axe" x="${x(i)}" y="${H - 10}" text-anchor="middle">${p.court}</text>`;
-        if (p.note === null) return;
-        svg += `<circle class="point ${p.reel ? "" : "prevu"}" cx="${x(i)}" cy="${y(p.note)}" r="5">
-                    <title>${p.nom} : ${fmt(p.note)}${p.reel ? "" : " (prévision)"}</title></circle>`;
-    });
+    if (objectif !== null) {
+        svg += `<line class="objectif" x1="${marge.gauche}" x2="${L - marge.droite}" y1="${y(objectif)}" y2="${y(objectif)}"/>
+                <text class="objectif-texte" x="${L - marge.droite}" y="${y(objectif) - 6}" text-anchor="end">objectif ${fmt(objectif, 0)}</text>`;
+    }
+    for (const serie of series) {
+        let traits = "";
+        const pts = serie.points;
+        // Segments entre deux bulletins notés (pointillés si on arrive sur une prévision)
+        for (let i = 1; i < pts.length; i++) {
+            const a = pts[i - 1], b = pts[i];
+            if (a.note === null || b.note === null) continue;
+            traits += `<line class="courbe ${b.reel ? "" : "prevue"}" x1="${x(a.position)}" y1="${y(a.note)}" x2="${x(b.position)}" y2="${y(b.note)}"/>`;
+        }
+        for (const p of pts) {
+            if (p.note === null) continue;
+            traits += `<circle class="point ${p.reel ? "" : "prevu"}" cx="${x(p.position)}" cy="${y(p.note)}" r="5">
+                <title>${esc(p.titre)} : ${fmt(p.note)}${p.reel ? "" : " (prévision)"}</title></circle>`;
+        }
+        svg += `<g style="--couleur:${serie.couleur}">${traits}</g>`;
+    }
+    return `<svg class="graphique" viewBox="0 0 ${L} ${H}" role="img" aria-label="${esc(description)}">${svg}</svg>`;
+}
 
+function htmlGraphique(profil) {
+    const points = moyennesParPeriode(profil);
+    if (points.filter((p) => p.note !== null).length < 2) return "";
+
+    const svg = svgGraphique({
+        series: [{ couleur: COULEURS_COURBES[0], points: points.map((p) => ({ ...p, titre: p.nom })) }],
+        etiquettes: points.map((p) => ({ position: p.position, texte: p.court })),
+        objectif: profil.objectif,
+        description: "Moyenne du contrôle continu par bulletin",
+    });
     return `
         <div class="carte bloc">
             <h2>Évolution de ta moyenne</h2>
-            <svg class="graphique" viewBox="0 0 ${L} ${H}" role="img"
-                aria-label="Moyenne du contrôle continu par bulletin">${svg}</svg>
+            ${svg}
             <p class="aide">Moyenne du contrôle continu à chaque bulletin (avec les coefficients).
                 Points pleins : bulletins reçus · points vides : prévisions · trait rouge : ton objectif.</p>
         </div>`;
+}
+
+// Pour chaque épreuve restante : la note à y avoir pour atteindre l'objectif,
+// si toutes les autres notes restent comme prévu
+function htmlMinimumParEpreuve(profil, r, restantes) {
+    const lignes = restantes.map((l) => {
+        const pointsSansElle = r.points - (l.note === null ? 0 : l.note * l.coef);
+        const coefAvecElle = r.coefTotal + (l.note === null ? l.coef : 0);
+        return { ligne: l, minimum: (profil.objectif * coefAvecElle - pointsSansElle) / l.coef };
+    });
+    return `
+        <h3>Note minimale par épreuve pour ton objectif (${fmt(profil.objectif, profil.objectif % 1 ? 1 : 0)}/20)</h3>
+        <p class="aide">Si toutes tes autres notes restent comme prévu, voici la note qu'il te faut dans chaque épreuve :</p>
+        <div class="tableau-conteneur"><table>
+            <tr><th>Épreuve</th><th class="nombre">Coef</th><th class="nombre">Ta prévision</th><th>Note minimale</th></tr>
+            ${lignes.map(({ ligne, minimum }) => `
+            <tr><td>${esc(ligne.nom)}</td><td class="nombre">${ligne.coef}</td><td class="nombre">${fmt(ligne.note)}</td>
+                <td>${texteNoteMinimale(minimum)}</td></tr>`).join("")}
+        </table></div>`;
+}
+
+// Graphique de la comparaison : une courbe par simulation
+function htmlGraphiqueComparaison(choisis) {
+    const series = choisis.map((profil, i) => ({
+        nom: nomAffiche(profil),
+        couleur: COULEURS_COURBES[i % COULEURS_COURBES.length],
+        points: moyennesParPeriode(profil).map((p) => ({ ...p, titre: nomAffiche(profil) + " — " + p.nom })),
+    })).filter((s) => s.points.filter((p) => p.note !== null).length >= 2);
+    if (series.length === 0) return "";
+
+    const svg = svgGraphique({
+        series: series,
+        etiquettes: [{ position: 0.5, texte: "Première" }, { position: 1.5, texte: "Terminale" }],
+        description: "Moyenne du contrôle continu de chaque simulation",
+    });
+    return `
+        <h3>Évolution de la moyenne</h3>
+        <ul class="legende">${series.map((s) => `<li style="--couleur:${s.couleur}">${esc(s.nom)}</li>`).join("")}</ul>
+        ${svg}
+        <p class="aide">Moyenne du contrôle continu à chaque bulletin · pointillés : prévisions.</p>`;
 }
 
 /* ---------- Curseurs « et si… » ---------- */
@@ -1963,269 +1210,6 @@ function brancherBoutonsResultats(profil, apercu) {
     });
     document.getElementById("btn-res-partager").addEventListener("click", () => partager(profil));
     document.getElementById("btn-res-accueil").addEventListener("click", allerAccueil);
-}
-
-/* ---------- Lien de partage ---------- */
-// Toute la simulation est rangée dans l'adresse (après le #) : rien n'est envoyé à un serveur.
-
-const PREFIXE_PARTAGE = "#partage=";
-
-function versBase64Url(octets) {
-    let binaire = "";
-    for (const octet of octets) binaire += String.fromCharCode(octet);
-    return btoa(binaire).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function depuisBase64Url(texte) {
-    const binaire = atob(texte.replace(/-/g, "+").replace(/_/g, "/"));
-    return Uint8Array.from(binaire, (c) => c.charCodeAt(0));
-}
-
-// Compresse si le navigateur sait le faire (lien plus court). Préfixe : z = compressé, j = brut
-async function encoderProfil(profil) {
-    const { id, dateModif, noteEstimee, ...donnees } = profil;
-    const octets = new TextEncoder().encode(JSON.stringify(donnees));
-    if (window.CompressionStream) {
-        const flux = new Blob([octets]).stream().pipeThrough(new CompressionStream("deflate-raw"));
-        return "z" + versBase64Url(new Uint8Array(await new Response(flux).arrayBuffer()));
-    }
-    return "j" + versBase64Url(octets);
-}
-
-async function decoderProfil(code) {
-    let octets = depuisBase64Url(code.slice(1));
-    if (code[0] === "z") {
-        const flux = new Blob([octets]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-        octets = new Uint8Array(await new Response(flux).arrayBuffer());
-    }
-    const profil = normaliserProfil(JSON.parse(new TextDecoder().decode(octets)));
-    profil.id = genererId();
-    return profil;
-}
-
-async function partager(profil) {
-    const bouton = document.getElementById("btn-res-partager");
-    const lien = location.origin + location.pathname + PREFIXE_PARTAGE + (await encoderProfil(profil));
-    try {
-        await navigator.clipboard.writeText(lien);
-        bouton.textContent = "Lien copié ✓";
-        setTimeout(() => (bouton.textContent = "Partager"), 2000);
-    } catch {
-        prompt("Copie ce lien pour partager ta simulation :", lien);
-    }
-}
-
-// Ouverture d'un lien partagé : aperçu des résultats + bouton pour l'ajouter
-async function ouvrirLienPartage() {
-    if (!location.hash.startsWith(PREFIXE_PARTAGE)) return false;
-    try {
-        const profil = await decoderProfil(location.hash.slice(PREFIXE_PARTAGE.length));
-        profilCourant = profil;
-        afficherResultats(profil, true);
-        afficherVue("resultats");
-        return true;
-    } catch (erreur) {
-        console.error(erreur);
-        alert("Ce lien de partage est abîmé ou incomplet.");
-        history.replaceState(null, "", location.pathname);
-        return false;
-    }
-}
-
-function quitterApercu() {
-    history.replaceState(null, "", location.pathname);
-}
-
-/* ---------- Export PDF (librairie jsPDF, chargée seulement au premier clic) ---------- */
-
-function chargerJsPDF() {
-    if (window.jspdf) return Promise.resolve(window.jspdf);
-    return new Promise((resoudre, rejeter) => {
-        const script = document.createElement("script");
-        script.src = "lib/jspdf.umd.min.js";
-        script.onload = () => resoudre(window.jspdf);
-        script.onerror = () => rejeter(new Error("jsPDF introuvable"));
-        document.head.appendChild(script);
-    });
-}
-
-// Les polices de base du PDF ne connaissent pas certains caractères (tirets longs, émojis…)
-function textePDF(texte) {
-    return String(texte)
-        .replace(/[—–]/g, "-")
-        .replace(/[’‘]/g, "'")
-        .replace(/…/g, "...")
-        .replace(/\u202f|\u00a0/g, " ")
-        .replace(/[^\x00-\xff]/g, "");
-}
-
-async function telechargerPDF(profil) {
-    const { jsPDF } = await chargerJsPDF();
-    const r = calculerResultat(profil);
-    const filiere = FILIERES[profil.filiere];
-    const doc = new jsPDF({ unit: "mm", format: "a4" });
-    const LARGEUR = 210, MARGE = 15, BAS = 280;
-    const ACCENT = [11, 122, 133], DOUX = [90, 110, 110];
-    let y = 18;
-
-    const texte = (contenu, x, options = {}) => doc.text(textePDF(contenu), x, y, options);
-    const nouvellePageSiBesoin = (hauteur) => {
-        if (y + hauteur > BAS) {
-            doc.addPage();
-            y = 18;
-        }
-    };
-    const titre = (contenu) => {
-        nouvellePageSiBesoin(16);
-        y += 4;
-        doc.setFont("helvetica", "bold").setFontSize(13).setTextColor(...ACCENT);
-        texte(contenu, MARGE);
-        doc.setDrawColor(...ACCENT).line(MARGE, y + 1.5, LARGEUR - MARGE, y + 1.5);
-        y += 8;
-        doc.setFont("helvetica", "normal").setFontSize(10).setTextColor(0);
-    };
-    // Tableau simple : colonnes = [{ titre, largeur, droite }]
-    const tableau = (colonnes, lignes) => {
-        const entete = () => {
-            doc.setFont("helvetica", "bold").setFontSize(9).setTextColor(...DOUX);
-            let x = MARGE;
-            for (const c of colonnes) {
-                texte(c.titre, c.droite ? x + c.largeur - 1 : x + 1, { align: c.droite ? "right" : "left" });
-                x += c.largeur;
-            }
-            y += 2;
-            doc.setDrawColor(200).line(MARGE, y, LARGEUR - MARGE, y);
-            y += 4.5;
-            doc.setFont("helvetica", "normal").setFontSize(9).setTextColor(0);
-        };
-        entete();
-        for (const ligne of lignes) {
-            // Le texte de la 1re colonne peut tenir sur plusieurs lignes
-            const morceaux = doc.splitTextToSize(textePDF(ligne[0]), colonnes[0].largeur - 2);
-            const hauteur = morceaux.length * 4 + 1.5;
-            if (y + hauteur > BAS) {
-                doc.addPage();
-                y = 18;
-                entete();
-            }
-            let x = MARGE;
-            colonnes.forEach((c, i) => {
-                const valeur = i === 0 ? morceaux : textePDF(ligne[i]);
-                doc.text(valeur, c.droite ? x + c.largeur - 1 : x + 1, y, { align: c.droite ? "right" : "left" });
-                x += c.largeur;
-            });
-            y += hauteur;
-        }
-        y += 2;
-    };
-
-    // --- En-tête ---
-    doc.setFont("helvetica", "bold").setFontSize(18).setTextColor(...ACCENT);
-    texte("Calculateur de Bac", MARGE);
-    doc.setFont("helvetica", "normal").setFontSize(10).setTextColor(...DOUX);
-    texte("Simulation du " + new Date().toLocaleDateString("fr-FR"), LARGEUR - MARGE, { align: "right" });
-    y += 8;
-    doc.setFont("helvetica", "bold").setFontSize(14).setTextColor(0);
-    texte(nomAffiche(profil), MARGE);
-    y += 6;
-    doc.setFont("helvetica", "normal").setFontSize(10).setTextColor(...DOUX);
-    const description = [
-        filiere.nom,
-        profil.specialites.map((id) => nomSpecialiteComplet(profil, id)).join(" + "),
-        profil.options.length ? "options : " + profil.options.map((id) => filiere.options.find((o) => o.id === id).nom).join(", ") : "",
-        "dernier bulletin : " + situations(profil)[profil.situation].toLowerCase(),
-    ].filter(Boolean).join(" · ");
-    const lignesDescription = doc.splitTextToSize(textePDF(description), LARGEUR - 2 * MARGE);
-    doc.text(lignesDescription, MARGE, y);
-    y += lignesDescription.length * 4.5 + 4;
-
-    // --- Résultat principal (4 cases) ---
-    if (r.noteFinale !== null) {
-        const cases = [
-            [fmt(r.noteFinale) + "/20", "note finale"],
-            [r.mention, "mention"],
-            [fmt(r.points, 1) + " / " + fmt(r.pointsMax, 0), "points"],
-            [(r.ecartObjectif >= 0 ? "+" : "") + fmt(r.ecartObjectif), "écart avec l'objectif (" + fmt(profil.objectif, 0) + ")"],
-        ];
-        const largeurCase = (LARGEUR - 2 * MARGE - 9) / 4;
-        cases.forEach(([valeur, libelle], i) => {
-            const x = MARGE + i * (largeurCase + 3);
-            doc.setDrawColor(...ACCENT).setLineWidth(0.5).roundedRect(x, y, largeurCase, 22, 2, 2);
-            doc.setFont("helvetica", "bold").setFontSize(i === 1 ? 9 : 14).setTextColor(...ACCENT);
-            const lignesValeur = doc.splitTextToSize(textePDF(valeur), largeurCase - 4);
-            doc.text(lignesValeur, x + largeurCase / 2, y + (lignesValeur.length > 1 ? 7.5 : 10), { align: "center" });
-            doc.setFont("helvetica", "normal").setFontSize(7.5).setTextColor(...DOUX);
-            doc.text(doc.splitTextToSize(textePDF(libelle), largeurCase - 4), x + largeurCase / 2, y + 17, { align: "center" });
-        });
-        doc.setLineWidth(0.2);
-        y += 28;
-    } else {
-        doc.setTextColor(0);
-        texte("Aucune note saisie pour l'instant.", MARGE);
-        y += 8;
-    }
-    if (r.manquantes.length) {
-        doc.setFontSize(9).setTextColor(192, 57, 43);
-        texte(r.manquantes.length + " note(s) manquante(s) : le calcul ne porte que sur les notes saisies.", MARGE);
-        y += 6;
-    }
-
-    // --- Contrôle continu / épreuves ---
-    titre("Contrôle continu / épreuves");
-    const colonnesRepartition = [
-        { titre: "", largeur: 75 },
-        { titre: "Moyenne", largeur: 35, droite: true },
-        { titre: "Coefficients", largeur: 35, droite: true },
-        { titre: "Points", largeur: 35, droite: true },
-    ];
-    tableau(colonnesRepartition, [
-        ["Contrôle continu", fmt(r.moyenneCC), String(r.coefCC), fmt(r.moyenneCC === null ? null : r.moyenneCC * r.coefCC, 1)],
-        ["Épreuves", fmt(r.moyenneEpreuves), String(r.coefEpreuves), fmt(r.moyenneEpreuves === null ? null : r.moyenneEpreuves * r.coefEpreuves, 1)],
-        ["Total", fmt(r.noteFinale), String(r.coefTotal), fmt(r.points, 1)],
-    ]);
-
-    // --- Détail ---
-    titre("Détail par matière");
-    tableau([
-        { titre: "Matière", largeur: 72 },
-        { titre: "Période", largeur: 36 },
-        { titre: "Note", largeur: 16, droite: true },
-        { titre: "Coef", largeur: 14, droite: true },
-        { titre: "Points", largeur: 18, droite: true },
-        { titre: "Statut", largeur: 24 },
-    ], r.lignes.map((l) => [
-        l.nom,
-        l.periode,
-        fmt(l.note),
-        String(l.coef),
-        l.note === null ? "-" : fmt(l.note * l.coef, 1),
-        l.note === null ? "manquante" : l.prevision ? "prévision" : "obtenue",
-    ]));
-
-    // --- Notes minimales ---
-    const restantes = r.lignes.filter((l) => l.type === "epreuve" && l.prevision);
-    if (restantes.length && r.noteFinale !== null) {
-        titre("Notes minimales aux épreuves restantes");
-        tableau([
-            { titre: "Note finale visée", largeur: 100 },
-            { titre: "Moyenne nécessaire aux épreuves restantes", largeur: 80, droite: true },
-        ], r.notesMinimales.map((n) => [
-            fmt(n.cible, n.cible % 1 ? 1 : 0) + "/20 - " + mention(n.cible) + (n.cible === profil.objectif ? " (ton objectif)" : ""),
-            n.note === null ? "-" : n.note <= 0 ? "Déjà assuré" : n.note > 20 ? "Impossible (" + fmt(n.note) + ")" : fmt(n.note) + "/20",
-        ]));
-    }
-
-    // --- Pied de page sur chaque page ---
-    const nbPages = doc.getNumberOfPages();
-    for (let i = 1; i <= nbPages; i++) {
-        doc.setPage(i);
-        doc.setFontSize(7.5).setTextColor(...DOUX);
-        doc.text(textePDF("Estimation basée sur les coefficients officiels du " + filiere.nom
-            + ". Les jurys et harmonisations peuvent changer le résultat réel."), MARGE, 290);
-        doc.text(i + " / " + nbPages, LARGEUR - MARGE, 290, { align: "right" });
-    }
-
-    doc.save(nomFichier(profil).replace(/\.json$/, ".pdf"));
 }
 
 /* =====================================================================

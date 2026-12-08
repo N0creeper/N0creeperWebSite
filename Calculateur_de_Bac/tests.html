@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tests — Calculateur de Bac</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; max-width: 820px; margin: 30px auto; padding: 0 16px; color: #103636; }
+        h1 { margin-bottom: 4px; }
+        #bilan { font-size: 20px; font-weight: bold; margin: 12px 0 20px; }
+        .ok { color: #1d8a4e; }
+        .ko { color: #c0392b; }
+        li { margin: 4px 0; }
+        small { color: #3f6464; }
+    </style>
+</head>
+
+<body>
+    <h1>Tests du Calculateur de Bac</h1>
+    <p>Ouvre cette page après chaque modification des coefficients ou du calcul : tout doit être ✅.</p>
+    <div id="bilan">Tests en cours…</div>
+    <ul id="liste"></ul>
+
+    <!-- Seulement la partie « calcul » du site (pas d'affichage) -->
+    <script src="js/donnees.js"></script>
+    <script src="js/calcul.js"></script>
+    <script src="js/stockage.js"></script>
+    <script src="js/partage.js"></script>
+    <script>
+        "use strict";
+
+        const resultats = [];
+
+        function test(nom, condition, detail = "") {
+            resultats.push({ nom, ok: Boolean(condition), detail });
+        }
+
+        // Égalité à 0,0001 près (les calculs donnent des nombres à virgule)
+        function proche(a, b) {
+            return a !== null && Math.abs(a - b) < 0.0001;
+        }
+
+        // Profil où toutes les notes valent « note » (bulletins, EPS et épreuves)
+        function profilUniforme(idFiliere, note, rythme = "semestres") {
+            const filiere = FILIERES[idFiliere];
+            const source = {
+                filiere: idFiliere,
+                specialites: filiere.speTerminaleImposees || ["maths", "nsi"],
+                speAbandonnee: filiere.speAbandonneeImposee || "pc",
+                rythme: rythme,
+                situation: 0,
+                bulletins: { premiere: {}, terminale: {} },
+                eps: {},
+                epreuves: {},
+                epreuvesObtenues: {},
+            };
+            const profil = normaliserProfil(source);
+            for (const p of periodes(profil)) {
+                for (const m of matieresCC(profil, p.annee)) {
+                    if (m.id === "eps") profil.eps[p.cle] = [note];
+                    else profil.bulletins[p.annee][p.cle][m.id] = note;
+                }
+            }
+            for (const e of filiere.epreuves) profil.epreuves[e.id] = note;
+            return profil;
+        }
+
+        async function lancerTests() {
+            // --- Coefficients officiels : 40 de contrôle continu + 60 d'épreuves ---
+            for (const [id, f] of Object.entries(FILIERES)) {
+                const cc = somme(f.controleContinu, (m) => m.coefPremiere + m.coefTerminale);
+                const ep = somme(f.epreuves, (e) => e.coef);
+                test(`${f.nom} : 40 de contrôle continu + 60 d'épreuves`, cc === 40 && ep === 60, `CC ${cc}, épreuves ${ep}`);
+            }
+
+            // --- Toutes les notes à 12 → note finale 12 (semestres et trimestres) ---
+            for (const id of Object.keys(FILIERES)) {
+                for (const rythme of ["semestres", "trimestres"]) {
+                    const r = calculerResultat(profilUniforme(id, 12, rythme));
+                    test(`${FILIERES[id].nom} (${rythme}) : tout à 12 → 12`, proche(r.noteFinale, 12) && r.coefTotal === 100,
+                        `note ${r.noteFinale}, coefs ${r.coefTotal}`);
+                }
+            }
+
+            // --- Philosophie à 20, tout le reste à 10 ---
+            const general = profilUniforme("generale", 10);
+            general.epreuves.philo = 20;
+            test("Général : philo 20 (coef 8), reste 10 → 10,8", proche(calculerResultat(general).noteFinale, 10.8));
+
+            const stmg = profilUniforme("stmg", 10);
+            stmg.epreuves.philo = 20;
+            test("STMG : philo 20 (coef 4), reste 10 → 10,4", proche(calculerResultat(stmg).noteFinale, 10.4));
+
+            // --- Options : comptent dans le contrôle continu ---
+            const avecOption = profilUniforme("generale", 10);
+            avecOption.options = ["mathsExpertes"];
+            avecOption.bulletins.terminale.s1.mathsExpertes = 16;
+            avecOption.bulletins.terminale.s2.mathsExpertes = 16;
+            test("Option maths expertes à 16 (coef 2) → (10×100 + 16×2) / 102",
+                proche(calculerResultat(avecOption).noteFinale, (1000 + 32) / 102));
+
+            // --- EPS : moyenne des sports, dispense = neutralisée ---
+            const eps = profilUniforme("generale", 10);
+            eps.eps = { s1: [14, 16], s2: [18] };
+            test("EPS : sports 14, 16, 18 → moyenne 16", proche(
+                calculerResultat(eps).lignes.find((l) => l.id === "eps").note, 16));
+            eps.dispenseEps = true;
+            const rDispense = calculerResultat(eps);
+            test("EPS : dispense totale → coef 6 retiré (94)", rDispense.coefTotal === 94 && proche(rDispense.noteFinale, 10));
+
+            // --- Mentions ---
+            test("Mentions : seuils", mention(9.99) === "Second groupe (rattrapage)" && mention(10) === "Admis (sans mention)"
+                && mention(12) === "Assez Bien" && mention(14) === "Bien" && mention(16) === "Très Bien" && mention(7.9) === "Refusé");
+
+            // --- Note minimale aux épreuves restantes ---
+            const restant = profilUniforme("generale", 10);
+            for (const e of FILIERES.generale.epreuves) {
+                restant.epreuvesObtenues[e.id] = e.annee === "premiere";
+            }
+            // Épreuves restantes : philo 8 + oral 8 + spés 32 = 48 coefs. Pour 12 : (12×100 − 10×52) / 48
+            const minimum = noteMinimalePourCible(calculerResultat(restant).lignes, 12);
+            test("Note minimale pour 12 aux épreuves restantes", proche(minimum, (1200 - 520) / 48), `obtenu ${minimum}`);
+
+            // --- Exemple de l'accueil (valeur de référence) ---
+            const exemple = normaliserProfil(PROFIL_TEST);
+            test("Profil d'exemple → 13,8725", proche(calculerResultat(exemple).noteFinale, 13.872549),
+                `obtenu ${calculerResultat(exemple).noteFinale}`);
+
+            // --- Curseurs « et si… » : garder une moyenne remplit les bulletins à venir ---
+            const essai = normaliserProfil(PROFIL_TEST); // situation 3 : S1 de Terminale reçu
+            appliquerAjustements(essai, { "cc:terminale:hg": 16, "cc:terminale:eps": 15, "ep:philo": 18 });
+            const lignesEssai = calculerResultat(essai).lignes;
+            const noteDe = (cle) => lignesEssai.find((l) => l.cle === cle).note;
+            test("Curseurs : histoire-géo de Terminale gardée à 16", proche(noteDe("cc:terminale:hg"), 16));
+            test("Curseurs : EPS de Terminale gardée à 15", proche(noteDe("cc:terminale:eps"), 15));
+            test("Curseurs : philo gardée à 18", noteDe("ep:philo") === 18);
+            test("Curseurs : bulletin reçu pas modifié", essai.bulletins.terminale.s1.hg === 12);
+            test("Curseurs : pas de curseur sur une épreuve obtenue",
+                bornesCurseur(exemple, { type: "epreuve", id: "francaisEcrit" }) === null);
+
+            // --- Comparaison : liste.map(calculerResultat) passe l'index en 2e argument ---
+            const liste = [normaliserProfil(PROFIL_TEST), normaliserProfil(PROFIL_TEST)];
+            let resultatsListe = null;
+            try { resultatsListe = liste.map(calculerResultat); } catch (e) { /* raté */ }
+            test("Comparaison : calcul de plusieurs simulations d'un coup",
+                resultatsListe && proche(resultatsListe[1].noteFinale, 13.872549));
+
+            // --- Graphique : une moyenne par bulletin ---
+            const moyennes = moyennesParPeriode(profilUniforme("sti2d", 13, "trimestres"));
+            test("Graphique : 6 trimestres, tous à 13", moyennes.length === 6 && moyennes.every((m) => proche(m.note, 13)));
+
+            // --- Ancien format de sauvegarde (une seule note d'EPS par période) ---
+            const ancien = normaliserProfil({ filiere: "generale", bulletins: { terminale: { s1: { eps: 15 } } } });
+            test("Import : ancien format d'EPS converti", ancien.eps.s1?.[0] === 15);
+
+            // --- Lien de partage : on retrouve exactement la même simulation ---
+            const copie = await decoderProfil(await encoderProfil(exemple));
+            test("Partage : même note après encodage / décodage",
+                calculerResultat(copie).noteFinale === calculerResultat(exemple).noteFinale);
+            test("Partage : nouvel identifiant", copie.id !== exemple.id);
+
+            afficher();
+        }
+
+        function afficher() {
+            const ratés = resultats.filter((r) => !r.ok).length;
+            const bilan = document.getElementById("bilan");
+            bilan.textContent = ratés === 0
+                ? `✅ ${resultats.length} tests réussis`
+                : `❌ ${ratés} test(s) raté(s) sur ${resultats.length}`;
+            bilan.className = ratés === 0 ? "ok" : "ko";
+            document.getElementById("liste").innerHTML = resultats.map((r) =>
+                `<li class="${r.ok ? "ok" : "ko"}">${r.ok ? "✅" : "❌"} ${esc(r.nom)}
+                    ${r.detail && !r.ok ? `<small>(${esc(r.detail)})</small>` : ""}</li>`).join("");
+        }
+
+        lancerTests().catch((erreur) => {
+            document.getElementById("bilan").textContent = "❌ Erreur : " + erreur.message;
+            console.error(erreur);
+        });
+    </script>
+</body>
+
+</html>

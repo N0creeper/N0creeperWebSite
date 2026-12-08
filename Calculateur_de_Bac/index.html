@@ -7,6 +7,23 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="icon" href="../Images/favicon.ico">
     <title>Calculateur de Bac</title>
+    <meta name="description" content="Simule ta note finale au bac 2027 (général et technologique), teste des scénarios et vois ce qu'il te faut pour ta mention.">
+    <meta name="theme-color" content="#a3eef7">
+
+    <!-- Application installable (PWA) -->
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="apple-touch-icon" href="../Images/icones/apple-touch-icon.png">
+    <script src="../pwa.js" defer></script>
+
+    <!-- Aperçu quand on partage le lien (Discord, WhatsApp…) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="N0creeper WebSite">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:title" content="Calculateur de Bac">
+    <meta property="og:description" content="Simule ta note finale au bac 2027 (général et technologique), teste des scénarios et vois ce qu'il te faut pour ta mention.">
+    <meta property="og:url" content="https://n0creeper.github.io/N0creeperWebSite/Calculateur_de_Bac/">
+    <meta property="og:image" content="https://n0creeper.github.io/N0creeperWebSite/Images/apercu-calcbac.png">
+    <meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body>
@@ -61,7 +78,13 @@
         <section id="resultats" class="vue cachee"></section>
     </main>
 
-    <script src="script.js"></script>
+    <!-- Ordre important : données → calcul → stockage → partage / PDF → affichage -->
+    <script src="js/donnees.js"></script>
+    <script src="js/calcul.js"></script>
+    <script src="js/stockage.js"></script>
+    <script src="js/partage.js"></script>
+    <script src="js/pdf.js"></script>
+    <script src="js/affichage.js"></script>
 </body>
 
 </html>

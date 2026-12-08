@@ -21,10 +21,10 @@ puis aller sur `http://localhost:8000`.
 | Dossier | Projet | Description |
 |---|---|---|
 | `/` | **Hub** | Page d'accueil avec tous les projets, filtres, thème clair/sombre et changelog |
-| `Calculateur_de_Bac/` | **Calculateur de Bac** | Estime ta note finale au bac (général, STMG, STI2D, STL, ST2S, STD2A, STHR, STAV) : contrôle continu, épreuves, options, EPS par sport, curseurs « et si… », graphique, export PDF, lien de partage, compte à rebours |
+| `Calculateur_de_Bac/` | **Calculateur de Bac** | Estime ta note finale au bac (général, STMG, STI2D, STL, ST2S, STD2A, STHR, STAV) : contrôle continu, épreuves, options, EPS par sport, curseurs « et si… », note minimale par épreuve, graphiques, comparaison, export PDF, lien de partage, compte à rebours |
 | `Spe/` | **Quizz Spécialités** | Un questionnaire pour savoir quelles spécialités te correspondent |
 | `Buttun/` | **Le Jeu du Bouton** | Trouve la bonne porte parmi les boutons, niveau après niveau |
-| `Stalinatrice/` | **Stalinatrice** | Une calculatrice soviétique (avec musique d'ambiance) |
+| `Stalinatrice/` | **Stalinatrice** | Une calculatrice soviétique (avec musique d'ambiance), qui respecte les priorités de calcul |
 | `Flag/` | **Trouvez le Drapeau** | Un quiz de drapeaux… sans aucun piège |
 | `Jeu/` | **Jeu** | Un jeu de gestion / clicker (abandonné) |
 
@@ -36,9 +36,33 @@ Les liens vers mes autres comptes (GitHub, Scratch, NumWorks) sont aussi sur le 
 ```
 N0creeperWebSite/
 ├── index.html, styles.css, script.js   ← le hub
-├── Images/                             ← images des cartes + favicon
+├── 404.html                            ← page « introuvable » (utilisée par GitHub Pages)
+├── manifest.webmanifest, pwa.js, sw.js ← appli installable + hors ligne
+├── Images/                             ← images des cartes, favicon, icônes d'appli, aperçus
+├── Calculateur_de_Bac/
+│   ├── js/                             ← donnees, calcul, stockage, partage, pdf, affichage
+│   ├── lib/                            ← jsPDF
+│   └── tests.html                      ← tests du calcul (tout doit être ✅)
 └── <Projet>/                           ← un dossier par site (index.html, styles.css, script.js)
 ```
+
+## Mettre le site en ligne (GitHub Pages)
+
+Sur GitHub : **Settings → Pages → Source : Deploy from a branch → `main` / `(root)`**.
+Le site sera sur `https://n0creeper.github.io/N0creeperWebSite/`.
+
+Les aperçus Discord/WhatsApp (balises `og:` dans chaque page) utilisent cette adresse.
+
+## Appli installable et hors ligne
+
+`sw.js` garde tout le site en mémoire pour qu'il marche sans internet.
+À chaque nouvelle version : **changer `VERSION` dans `sw.js`** et ajouter les nouveaux fichiers dans `FICHIERS`.
+Une nouvelle page doit aussi inclure le bloc « Application installable (PWA) » dans son `<head>` (voir les autres pages).
+
+## Tests du Calculateur de Bac
+
+Ouvrir `Calculateur_de_Bac/tests.html` (avec le petit serveur local) après chaque modification des coefficients
+ou du calcul : la page vérifie les totaux de coefficients, des cas connus, l'EPS, les curseurs, le partage…
 
 ## Ajouter un projet au hub
 

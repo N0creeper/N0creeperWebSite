@@ -106,6 +106,11 @@ const projects = [
 
 const changelog = [
     {
+        version: "v1.4.0",
+        date: "08/12/2026",
+        text: "Le site s'installe comme une appli et marche hors ligne + aperçus Discord/WhatsApp + page 404. Calculateur de Bac : nouveau design, note minimale par épreuve, graphique dans la comparaison, tests. Stalinatrice respecte les priorités de calcul."
+    },
+    {
         version: "v1.3.0",
         date: "08/12/2026",
         text: "Calculateur de Bac : 5 nouvelles filières (STL, ST2S, STD2A, STHR, STAV), curseurs « et si… », graphique d'évolution, export PDF, lien de partage et compte à rebours avant le bac."

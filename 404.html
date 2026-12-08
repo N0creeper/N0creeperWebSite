@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#050505">
+    <meta name="robots" content="noindex">
+    <title>Page introuvable — N0creeper</title>
+
+    <!-- Tout est dans ce fichier : GitHub Pages peut l'afficher depuis n'importe quel dossier,
+         donc les chemins relatifs (styles.css…) ne marcheraient pas -->
+    <style>
+        :root {
+            --glow: #22c3e6;
+            --bg: #050505;
+            --texte: #ffffff;
+            --texte-doux: #a9b3c1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: var(--bg);
+            color: var(--texte);
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        .code {
+            margin: 0;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: clamp(90px, 25vw, 180px);
+            font-weight: bold;
+            line-height: 1;
+            text-shadow: 0 0 10px var(--glow), 0 0 30px var(--glow), 0 0 60px var(--glow);
+            animation: gresille 4s infinite;
+        }
+
+        h1 {
+            margin: 18px 0 6px;
+            font-size: 24px;
+            font-weight: normal;
+        }
+
+        p {
+            margin: 0 0 28px;
+            color: var(--texte-doux);
+        }
+
+        .retour {
+            display: inline-block;
+            padding: 10px 22px;
+            border: 1px solid var(--glow);
+            border-radius: 999px;
+            color: var(--glow);
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .retour:hover {
+            background: var(--glow);
+            color: var(--bg);
+            box-shadow: 0 0 18px var(--glow);
+        }
+
+        /* Petit grésillement de néon */
+        @keyframes gresille {
+            0%, 92%, 100% { opacity: 1; }
+            93% { opacity: 0.4; }
+            94% { opacity: 1; }
+            96% { opacity: 0.6; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .code { animation: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <p class="code">404</p>
+        <h1>Cette page n'existe pas</h1>
+        <p>Le lien est peut-être cassé, ou la page a changé de place.</p>
+        <a class="retour" id="retour" href="/N0creeperWebSite/">← Retour au hub</a>
+    </main>
+
+    <script>
+        // En ligne, le site est dans /N0creeperWebSite/ ; en local, à la racine
+        if (!location.pathname.startsWith("/N0creeperWebSite/")) {
+            document.getElementById("retour").href = "/";
+        }
+    </script>
+</body>
+
+</html>

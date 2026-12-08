@@ -1,7 +1,7 @@
 const affichage = document.getElementById("affichage");
 let nombreactuel = "";
-let nombreprécédent = "";
-let so = "";
+// Calcul en attente : nombres et opérateurs déjà tapés, ex. ["2", "+", "3", "x"]
+let expression = [];
 let résultatAffiché = false;
 const signe = document.getElementById("signe");
 const nombrep = document.getElementById("nombrep");
@@ -76,12 +76,16 @@ function changerSigne() {
 
 function c() {
   nombreactuel = "";
-  nombreprécédent = "";
-  so = "";
+  expression = [];
   résultatAffiché = false;
   affichage.innerText = "";
-  signe.innerText = so;
-  nombrep.innerText = nombreprécédent;
+  afficherExpression();
+}
+
+// Ligne du haut : le calcul en attente (sans le dernier opérateur), et l'opérateur à côté
+function afficherExpression() {
+  nombrep.innerText = expression.slice(0, -1).join(" ");
+  signe.innerText = expression.length ? expression[expression.length - 1] : "";
 }
 
 function v() {
@@ -99,33 +103,27 @@ function v() {
 
 function choisirOpérateur(op) {
   // "-" avant de taper un nombre : on commence un nombre négatif
-  if (op === "-" && nombreactuel === "" && !résultatAffiché && (so !== "" || nombreprécédent === "")) {
+  if (op === "-" && nombreactuel === "" && !résultatAffiché) {
     nombreactuel = "-";
     affichage.innerText = nombreactuel;
     return;
   }
   // Opérateur tapé deux fois de suite : on remplace le précédent
-  if (so && !nombreValide()) {
+  if (expression.length && !nombreValide() && !résultatAffiché) {
     nombreactuel = "";
-    so = op;
-    signe.innerText = so;
+    expression[expression.length - 1] = op;
     affichage.innerText = "";
+    afficherExpression();
     return;
   }
-  if (so && nombreprécédent && nombreValide()) {
-    operation();
-    if (affichage.innerText === "Erreur") return;
-  }
-  if ((nombreValide() && so == "") || (résultatAffiché && so == "")) {
-    if (résultatAffiché) {
-      résultatAffiché = false;
-    }
-    nombreprécédent = nombreactuel;
-    so = op;
-    nombrep.innerText = nombreprécédent;
+  // On ajoute le nombre (ou le résultat affiché) et l'opérateur au calcul en attente.
+  // Le calcul ne se fait qu'au « = », pour respecter les priorités (x et ÷ avant + et -).
+  if (nombreValide()) {
+    expression.push(nombreactuel, op);
     nombreactuel = "";
-    affichage.innerText = nombreactuel;
-    signe.innerText = so;
+    résultatAffiché = false;
+    affichage.innerText = "";
+    afficherExpression();
   }
 }
 
@@ -163,40 +161,56 @@ function tan() {
   trigo(Math.tan);
 }
 
-function operation() {
-  if (so && nombreprécédent && nombreValide()) {
-    const a = parseFloat(nombreprécédent);
-    const b = parseFloat(nombreactuel);
-    let résultat;
+// Priorité des opérateurs : ^ d'abord, puis x et ÷, puis + et -
+const PRIORITES = { "+": 1, "-": 1, "x": 2, "÷": 2, "^": 3 };
 
-    switch (so) {
-      case "+":
-        résultat = a + b;
-        break;
-      case "-":
-        résultat = a - b;
-        break;
-      case "x":
-        résultat = a * b;
-        break;
-      case "÷":
-        résultat = a / b; // division par 0 → Infinity → "Erreur"
-        break;
-      case "^":
-        résultat = a ** b;
-        break;
-    }
-
-    résultat = formater(résultat);
-    if (résultat === null) return erreur();
-    nombreactuel = résultat;
-    nombreprécédent = "";
-    so = "";
-    résultatAffiché = true;
-    affichage.innerText = nombreactuel;
-    signe.innerText = so;
-    nombrep.innerText = nombreprécédent;
+function appliquer(a, op, b) {
+  switch (op) {
+    case "+": return a + b;
+    case "-": return a - b;
+    case "x": return a * b;
+    case "÷": return a / b; // division par 0 → Infinity → "Erreur"
+    case "^": return a ** b;
   }
+}
+
+// Calcule ["2", "+", "3", "x", "4"] en respectant les priorités → 14
+// (algorithme de la « gare de triage » : une pile de nombres, une pile d'opérateurs)
+function calculerExpression(elements) {
+  const nombres = [];
+  const operateurs = [];
+  const reduire = () => {
+    const b = nombres.pop();
+    const a = nombres.pop();
+    nombres.push(appliquer(a, operateurs.pop(), b));
+  };
+  elements.forEach((element, i) => {
+    if (i % 2 === 0) {
+      nombres.push(parseFloat(element));
+      return;
+    }
+    // On calcule d'abord ce qui est prioritaire (^ se calcule de droite à gauche : 2^3^2 = 2^9)
+    while (operateurs.length) {
+      const haut = operateurs[operateurs.length - 1];
+      const avant = element === "^" ? PRIORITES[haut] > PRIORITES[element] : PRIORITES[haut] >= PRIORITES[element];
+      if (!avant) break;
+      reduire();
+    }
+    operateurs.push(element);
+  });
+  while (operateurs.length) reduire();
+  return nombres[0];
+}
+
+function operation() {
+  if (!expression.length || !nombreValide()) return;
+  const résultat = formater(calculerExpression([...expression, nombreactuel]));
+  if (résultat === null) return erreur();
+  nombreactuel = résultat;
+  expression = [];
+  résultatAffiché = true;
+  affichage.innerText = nombreactuel;
+  afficherExpression();
 }
 
 document.getElementById("1").onclick = un;
