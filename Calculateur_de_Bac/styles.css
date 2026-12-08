@@ -469,6 +469,120 @@ ul.conseils li {
     margin-bottom: 6px;
 }
 
+/* ================= Graphique d'évolution ================= */
+.graphique {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.graphique .grille {
+    stroke: var(--texte-doux);
+    stroke-opacity: 0.25;
+}
+
+.graphique .axe {
+    fill: var(--texte-doux);
+    font-size: 12px;
+}
+
+.graphique .objectif {
+    stroke: var(--danger);
+    stroke-width: 2;
+    stroke-dasharray: 6 5;
+}
+
+.graphique .objectif-texte {
+    fill: var(--danger);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.graphique .courbe {
+    stroke: var(--accent);
+    stroke-width: 3;
+}
+
+.graphique .courbe.prevue {
+    stroke-dasharray: 5 5;
+}
+
+.graphique .point {
+    fill: var(--accent);
+    stroke: var(--carte);
+    stroke-width: 2;
+}
+
+.graphique .point.prevu {
+    fill: var(--carte);
+    stroke: var(--accent);
+}
+
+/* ================= Curseurs « et si… » ================= */
+.et-si summary {
+    cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+}
+
+.et-si summary h2 {
+    display: inline;
+    margin: 0;
+}
+
+.et-si summary span {
+    color: var(--texte-doux);
+}
+
+.et-si[open] summary {
+    margin-bottom: 8px;
+}
+
+.resume-essai {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    padding: 10px 14px;
+    background: var(--barre-fond);
+    border: 2px solid var(--bordure);
+    border-radius: 8px;
+}
+
+.resume-essai .libelle {
+    color: var(--texte-doux);
+    font-size: 14px;
+    margin-right: 4px;
+}
+
+.ligne-curseur {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 1.2fr) 52px;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--bordure) 20%, transparent);
+}
+
+.ligne-curseur small {
+    color: var(--texte-doux);
+}
+
+.ligne-curseur input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+}
+
+.ligne-curseur output {
+    text-align: right;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
 /* ================= Responsive ================= */
 @media (max-width: 600px) {
     #HEADER {
@@ -500,13 +614,23 @@ ul.conseils li {
     input.champ-note {
         width: 62px;
     }
+
+    .ligne-curseur {
+        grid-template-columns: minmax(0, 1fr) 52px;
+    }
+
+    .ligne-curseur input[type="range"] {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
 }
 
 /* ================= Impression / PDF ================= */
 @media print {
     #HEADER,
     .barre-actions,
-    .pas-imprimer {
+    .pas-imprimer,
+    .et-si {
         display: none !important;
     }
 
@@ -547,4 +671,87 @@ ul.conseils li {
     align-items: center;
     gap: 6px;
     cursor: pointer;
+}
+
+/* ================= Compte à rebours (accueil) ================= */
+.compte-a-rebours {
+    margin-bottom: 18px;
+}
+
+.compte-a-rebours .prochaine {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.compte-a-rebours .jours {
+    font-size: 44px;
+    font-weight: bold;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.compte-a-rebours ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.compte-a-rebours li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 64px;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: 6px;
+}
+
+.compte-a-rebours li.suivante {
+    background: var(--barre-fond);
+    font-weight: 600;
+}
+
+.compte-a-rebours li.finie {
+    color: var(--texte-doux);
+    text-decoration: line-through;
+}
+
+.compte-a-rebours .date {
+    color: var(--texte-doux);
+}
+
+.compte-a-rebours .quand {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* ================= Aperçu d'une simulation partagée ================= */
+.bandeau-partage {
+    background: var(--carte);
+    border: 2px dashed var(--accent);
+    border-radius: 10px;
+    padding: 4px 14px;
+    margin: 16px 0;
+}
+
+@media (max-width: 600px) {
+    .compte-a-rebours li {
+        grid-template-columns: minmax(0, 1fr) 56px;
+    }
+
+    .compte-a-rebours .date {
+        grid-column: 1;
+        grid-row: 2;
+        font-size: 13px;
+    }
+
+    .compte-a-rebours .quand {
+        grid-row: 1 / span 2;
+        grid-column: 2;
+        align-self: center;
+    }
 }

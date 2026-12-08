@@ -51,7 +51,7 @@ const projects = [
     {
         id: "calcbac",
         title: "Calculateur de Bac",
-        desc: "Estime ta note finale au bac (général, STMG, STI2D).",
+        desc: "Estime ta note finale au bac (général et toutes les filières techno).",
         img: "Images/CalcBac.svg",
         link: "Calculateur_de_Bac/index.html",
         color: "#6ce9f7",
@@ -105,6 +105,11 @@ const projects = [
 ];
 
 const changelog = [
+    {
+        version: "v1.3.0",
+        date: "08/12/2026",
+        text: "Calculateur de Bac : 5 nouvelles filières (STL, ST2S, STD2A, STHR, STAV), curseurs « et si… », graphique d'évolution, export PDF, lien de partage et compte à rebours avant le bac."
+    },
     {
         version: "v1.2.0",
         date: "04/12/2026",

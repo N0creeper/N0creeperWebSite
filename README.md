@@ -21,7 +21,7 @@ puis aller sur `http://localhost:8000`.
 | Dossier | Projet | Description |
 |---|---|---|
 | `/` | **Hub** | Page d'accueil avec tous les projets, filtres, thème clair/sombre et changelog |
-| `Calculateur_de_Bac/` | **Calculateur de Bac** | Estime ta note finale au bac (général, STMG, STI2D) : contrôle continu, épreuves, spécialités, options, EPS par sport |
+| `Calculateur_de_Bac/` | **Calculateur de Bac** | Estime ta note finale au bac (général, STMG, STI2D, STL, ST2S, STD2A, STHR, STAV) : contrôle continu, épreuves, options, EPS par sport, curseurs « et si… », graphique, export PDF, lien de partage, compte à rebours |
 | `Spe/` | **Quizz Spécialités** | Un questionnaire pour savoir quelles spécialités te correspondent |
 | `Buttun/` | **Le Jeu du Bouton** | Trouve la bonne porte parmi les boutons, niveau après niveau |
 | `Stalinatrice/` | **Stalinatrice** | Une calculatrice soviétique (avec musique d'ambiance) |
@@ -63,4 +63,6 @@ Penser aussi à ajouter une entrée dans `changelog` (juste en dessous) quand un
 
 ## Remarque
 
-Le Calculateur de Bac donne une **estimation** : les jurys et les harmonisations peuvent changer la note réelle.
+Le Calculateur de Bac utilise [jsPDF](https://github.com/parallax/jsPDF) (licence MIT, copie locale dans `Calculateur_de_Bac/lib/`) pour l'export PDF.
+
+Il donne une **estimation** : les jurys et les harmonisations peuvent changer la note réelle.
