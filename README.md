@@ -1,6 +1,6 @@
 # N0creeper WebSite
 
-Mon site perso : un hub qui regroupe mes petits sites, jeux et projets (la plupart faits en NSI ou pour le fun).
+Mon site perso : un hub qui regroupe mes petits sites, jeux et projets (je ne dit absolument pas qu'il n'y a pas eu d'IA par contre).
 
 Tout est en HTML / CSS / JavaScript, sans framework ni installation.
 
@@ -21,10 +21,10 @@ puis aller sur `http://localhost:8000`.
 | Dossier | Projet | Description |
 |---|---|---|
 | `/` | **Hub** | Page d'accueil avec tous les projets, filtres, thème clair/sombre et changelog |
-| `Calculateur_de_Bac/` | **Calculateur de Bac** | Estime ta note finale au bac (général, STMG, STI2D, STL, ST2S, STD2A, STHR, STAV) : contrôle continu, épreuves, options, EPS par sport, curseurs « et si… », note minimale par épreuve, graphiques, comparaison, export PDF, lien de partage, compte à rebours |
-| `Spe/` | **Quizz Spécialités** | Un questionnaire pour savoir quelles spécialités te correspondent |
-| `Buttun/` | **Le Jeu du Bouton** | Trouve la bonne porte parmi les boutons, niveau après niveau |
-| `Stalinatrice/` | **Stalinatrice** | Une calculatrice soviétique (avec musique d'ambiance), qui respecte les priorités de calcul |
+| `Calculateur_de_Bac/` | **Calculateur de Bac** | Estime ta note finale au bac (général, STMG, STI2D, STL, ST2S, STD2A, STHR, STAV) : contrôle continu, épreuves, options, EPS par sport, curseurs « et si… », note minimale par épreuve, graphiques, comparaison, export PDF (couleur et contenu au choix), lien de partage (sans le nom par défaut), compte à rebours |
+| `Spe/` | **Quizz Spécialités** | Un questionnaire (adapté aux spécialités de ton lycée, version courte ou complète, partie sauvegardée) pour savoir quelles spécialités te correspondent, puis simuler ton bac avec |
+| `Buttun/` | **Le Jeu du Bouton** | Trouve la bonne porte parmi les boutons, niveau après niveau, et bats ton record d'essais |
+| `Stalinatrice/` | **Stalinatrice** | Une calculatrice soviétique (avec musique d'ambiance), qui respecte les priorités de calcul et marche au clavier |
 | `Flag/` | **Trouvez le Drapeau** | Un quiz de drapeaux… sans aucun piège |
 | `Jeu/` | **Jeu** | Un jeu de gestion / clicker (abandonné) |
 
@@ -45,13 +45,6 @@ N0creeperWebSite/
 │   └── tests.html                      ← tests du calcul (tout doit être ✅)
 └── <Projet>/                           ← un dossier par site (index.html, styles.css, script.js)
 ```
-
-## Mettre le site en ligne (GitHub Pages)
-
-Sur GitHub : **Settings → Pages → Source : Deploy from a branch → `main` / `(root)`**.
-Le site sera sur `https://n0creeper.github.io/N0creeperWebSite/`.
-
-Les aperçus Discord/WhatsApp (balises `og:` dans chaque page) utilisent cette adresse.
 
 ## Appli installable et hors ligne
 

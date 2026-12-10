@@ -112,7 +112,12 @@ button:active {
     margin-bottom: 20px;
 }
 
+.petit {
+    font-size: 24px;
+}
+
 #end {
+    display: none;
     margin-top: 40px;
 }
 
@@ -134,6 +139,10 @@ button:active {
 
     p {
         font-size: 20px;
+    }
+
+    .petit {
+        font-size: 17px;
     }
 
     button {

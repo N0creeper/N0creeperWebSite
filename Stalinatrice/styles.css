@@ -70,6 +70,7 @@ button {
     font-size: 20px;
     border-radius: 7px;
     cursor: pointer;
+    vertical-align: top;
     transition: 0.15s ease;
     box-shadow: 0 0 10px #00000055;
 }
@@ -83,7 +84,7 @@ button:active {
     transform: scale(0.95);
 }
 
-#c, #e, #p {
+#e, #p {
     width: 110px;
 }
 
@@ -144,7 +145,7 @@ button:active {
         margin: 4px;
     }
 
-    #c, #e, #p {
+    #e, #p {
         width: 100px;
     }
 

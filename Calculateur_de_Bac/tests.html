@@ -159,6 +159,21 @@
             test("Partage : même note après encodage / décodage",
                 calculerResultat(copie).noteFinale === calculerResultat(exemple).noteFinale);
             test("Partage : nouvel identifiant", copie.id !== exemple.id);
+            test("Partage : pas de nom dans le lien par défaut", copie.nom === "" && copie.prenom === "");
+            const copieNom = await decoderProfil(await encoderProfil(exemple, true));
+            test("Partage : nom gardé si on le demande", copieNom.nom === exemple.nom && copieNom.prenom === exemple.prenom);
+
+            // --- STAV : contrôle continu du ministère de l'Agriculture (instruction 2026-513) ---
+            const coefsStav = {};
+            for (const m of FILIERES.stav.controleContinu) coefsStav[m.id] = m.coefPremiere + m.coefTerminale;
+            test("STAV : coefficients officiels du contrôle continu", JSON.stringify(Object.entries(coefsStav).sort()) === JSON.stringify(Object.entries({
+                speAbandonnee: 8, emc: 2, hg: 4, lva: 4, lvb: 4, esc: 3, mathsTC: 4, tim: 2, physiqueChimie: 4, ste: 1, epsStav: 4,
+            }).sort()), JSON.stringify(coefsStav));
+
+            // --- Note minimale dans une seule épreuve ---
+            const minimumPhilo = minimumParEpreuve(restant, calculerResultat(restant)).find((m) => m.ligne.id === "philo").minimum;
+            // Objectif 10 et tout à 10 → il faut 10
+            test("Minimum par épreuve : tout à 10, objectif 10 → 10", proche(minimumPhilo, 10), `obtenu ${minimumPhilo}`);
 
             afficher();
         }

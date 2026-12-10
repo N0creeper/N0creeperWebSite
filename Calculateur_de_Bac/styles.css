@@ -422,6 +422,22 @@ h3 {
     font-variant-numeric: tabular-nums;
 }
 
+.compte-a-rebours .classe {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 999px;
+    color: var(--accent);
+    background: var(--accent-doux);
+}
+
+.compte-a-rebours .classe.premiere {
+    color: var(--alerte);
+    background: color-mix(in srgb, var(--alerte) 14%, transparent);
+}
+
 .compte-a-rebours .btn-calendrier {
     display: none;
 }
@@ -905,6 +921,95 @@ ul.conseils li {
     text-align: right;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+}
+
+/* ================= Fenêtres (PDF, partage) ================= */
+.fenetre {
+    width: min(480px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    padding: 22px;
+    color: var(--texte);
+    background: var(--carte);
+    border: 1px solid var(--trait);
+    border-radius: var(--rayon);
+    box-shadow: var(--ombre-forte);
+}
+
+.fenetre::backdrop {
+    background: rgba(8, 30, 32, 0.5);
+}
+
+.fenetre fieldset {
+    margin: 0 0 16px;
+    padding: 0;
+    border: none;
+}
+
+.fenetre legend {
+    padding: 0;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: var(--title);
+}
+
+.fenetre .aide {
+    margin: 0 0 8px;
+}
+
+.fenetre .ligne-case {
+    padding: 5px 0;
+}
+
+.fenetre .erreur:empty {
+    display: none;
+}
+
+.pastilles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pastille {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    font-size: 14px;
+    border: 1px solid var(--trait);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.pastille input {
+    appearance: none;
+    margin: 0;
+    border-radius: 50%;
+    background: var(--pastille);
+    border: 1px solid var(--trait);
+}
+
+.pastille:has(input:checked) {
+    font-weight: 600;
+    border-color: var(--accent);
+    background: var(--accent-doux);
+}
+
+.actions-fenetre {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+/* Donnée pas confirmée par un texte officiel */
+.a-verifier {
+    padding: 10px 14px;
+    font-size: 14px;
+    border-left: 4px solid var(--alerte);
+    border-radius: var(--rayon-petit);
+    background: color-mix(in srgb, var(--alerte) 12%, transparent);
 }
 
 /* ================= Mobile ================= */

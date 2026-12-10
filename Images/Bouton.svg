@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d4faff"/>
+      <stop offset="1" stop-color="#8fe6f3"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#fond)"/>
+
+  <!-- Les 9 boutons du jeu : un seul est le bon -->
+  <rect x="220" y="70" width="112" height="94" rx="18" fill="#3f9aa6"/>
+  <rect x="220" y="62" width="112" height="94" rx="18" fill="#7ed9e6" stroke="#5bbac6" stroke-width="4"/>
+  <text x="276" y="127" text-anchor="middle" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#004c5c">A</text>
+  <rect x="344" y="70" width="112" height="94" rx="18" fill="#3f9aa6"/>
+  <rect x="344" y="62" width="112" height="94" rx="18" fill="#7ed9e6" stroke="#5bbac6" stroke-width="4"/>
+  <text x="400" y="127" text-anchor="middle" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#004c5c">B</text>
+  <rect x="468" y="70" width="112" height="94" rx="18" fill="#3f9aa6"/>
+  <rect x="468" y="62" width="112" height="94" rx="18" fill="#7ed9e6" stroke="#5bbac6" stroke-width="4"/>
+  <text x="524" y="127" text-anchor="middle" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#004c5c">C</text>
+  <rect x="220" y="182" width="112" height="94" rx="18" fill="#3f9aa6"/>
+  <rect x="220" y="174" width="112" height="94" rx="18" fill="#7ed9e6" stroke="#5bbac6" stroke-width="4"/>
+  <text x="276" y="239" text-anchor="middle" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#004c5c">D</text>
+  <rect x="344" y="182" width="112" height="94" rx="18" fill="#3f9aa6"/>
+  <rect x="344" y="174" width="112" height="94" rx="18" fill="#7ed9e6" stroke="#5bbac6" stroke-width="4"/>
+  <text x="400" y="239" text-anchor="middle" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#004c5c">E</text>
+  <rect x="468" y="182" width="112" height="94" rx="18" fill="#1b7a3d"/>
+  <rect x="468" y="174" width="112" height="94" rx="18" fill="#37d06c" stroke="#1b7a3d" stroke-width="4"/>
+  <text x="524" y="239" text-anchor="middle" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#ffffff">F</text>
+  <rect x="220" y="294" width="112" height="94" rx="18" fill="#3f9aa6"/>
+  <rect x="220" y="286" width="112" height="94" rx="18" fill="#7ed9e6" stroke="#5bbac6" stroke-width="4"/>
+  <text x="276" y="351" text-anchor="middle" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#004c5c">G</text>
+  <rect x="344" y="294" width="112" height="94" rx="18" fill="#3f9aa6"/>
+  <rect x="344" y="286" width="112" height="94" rx="18" fill="#7ed9e6" stroke="#5bbac6" stroke-width="4"/>
+  <text x="400" y="351" text-anchor="middle" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#004c5c">H</text>
+  <rect x="468" y="294" width="112" height="94" rx="18" fill="#3f9aa6"/>
+  <rect x="468" y="286" width="112" height="94" rx="18" fill="#7ed9e6" stroke="#5bbac6" stroke-width="4"/>
+  <text x="524" y="351" text-anchor="middle" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#004c5c">I</text>
+
+  <!-- Curseur de la souris -->
+  <path d="M545 238 v88 l21 -19 l15 33 l17 -8 l-15 -32 l28 -2 Z" fill="#ffffff" stroke="#004c5c" stroke-width="5" stroke-linejoin="round"/>
+</svg>

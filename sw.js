@@ -12,7 +12,7 @@
    et ajouter les nouveaux fichiers dans FICHIERS.
    ===================================================================== */
 
-const VERSION = "v1.4.0";
+const VERSION = "v1.5.0";
 const CACHE = "n0creeper-" + VERSION;
 const CACHE_EXTERNE = "n0creeper-externe";
 
@@ -35,14 +35,15 @@ const FICHIERS = [
     "Flag/index.html",
     "Flag/script.js",
     "Flag/styles.css",
-    "Images/Button.png",
+    "Images/Bouton.svg",
     "Images/CalcBac.svg",
-    "Images/Flag.webp",
+    "Images/Flag.svg",
     "Images/GitHub.png",
     "Images/Jeu.png",
     "Images/Numworks.png",
     "Images/Scratch.png",
     "Images/Spe.png",
+    "Images/Stalinatrice-carte.webp",
     "Images/Stalinatrice.png",
     "Images/UltraPoker.png",
     "Images/favicon.ico",
@@ -65,6 +66,7 @@ const FICHIERS = [
     "Jeu/index.html",
     "Jeu/script.js",
     "Jeu/style.css",
+    "Spe/image.js",
     "Spe/index.html",
     "Spe/script.js",
     "Spe/styles.css",

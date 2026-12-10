@@ -35,6 +35,21 @@ function ouvrirResultats(profil) {
     afficherVue("resultats");
 }
 
+// Petite fenêtre par-dessus la page (options du PDF, partage). Échap ou « Annuler » la ferme.
+function ouvrirFenetre(titre, contenu) {
+    const fenetre = document.createElement("dialog");
+    fenetre.className = "fenetre";
+    fenetre.setAttribute("aria-label", titre);
+    fenetre.innerHTML = `<h2>${esc(titre)}</h2>${contenu}`;
+    fenetre.addEventListener("close", () => fenetre.remove());
+    for (const bouton of fenetre.querySelectorAll("[data-fermer]")) {
+        bouton.addEventListener("click", () => fenetre.close());
+    }
+    document.body.appendChild(fenetre);
+    fenetre.showModal();
+    return fenetre;
+}
+
 /* =====================================================================
    6. ACCUEIL : LISTE, IMPORT / EXPORT, COMPARAISON
    ===================================================================== */
@@ -99,18 +114,19 @@ function afficherCompteARebours() {
             <div class="prochaine">
                 <span class="jours">${prochain.enCours ? "🔥" : prochain.jours}</span>
                 <span>${prochain.enCours ? "C'est maintenant :" : `jour${prochain.jours > 1 ? "s" : ""} avant`}
-                    <strong>${esc(prochain.nom)}</strong></span>
+                    <strong>${esc(prochain.nom)}</strong> (${NOMS_ANNEES[prochain.classe]})</span>
             </div>
             <ul>
                 ${evenements.map((e) => `
                 <li class="${e.finie ? "finie" : ""} ${e === prochain ? "suivante" : ""}">
-                    <span>${esc(e.nom)}</span>
+                    <span>${esc(e.nom)} <span class="classe ${e.classe}">${NOMS_ANNEES[e.classe]}</span></span>
                     <span class="date">${e.fin ? "du " + jourMois(e.debut) + " au " + jourMois(e.fin) : jourMois(e.debut)}</span>
                     <span class="quand">${quand(e)}</span>
                 </li>`).join("")}
             </ul>
             <button class="btn petit btn-calendrier" type="button" aria-expanded="false">Voir tout le calendrier</button>
-            <p class="aide">Bac 2027, métropole : calendrier officiel (Bulletin officiel du 25 août 2026).</p>
+            <p class="aide">Juin 2027, métropole : calendrier officiel (Bulletin officiel du 25 août 2026).
+                Les épreuves de Première sont les épreuves anticipées : elles comptent pour le bac 2028.</p>
         </div>`;
 
     // Sur mobile, la liste est repliée : le bouton l'ouvre / la ferme
@@ -452,6 +468,7 @@ function etapeSpecialitesImposees(conteneur, profil) {
             <li>Suivie seulement en Première (coef 8) : <strong>${esc(nomSpecialite(filiere, filiere.speAbandonneeImposee))}</strong></li>
             ${filiere.speTerminaleImposees.map((id) => `<li>Terminale (épreuve coef 16) : <strong>${esc(nomSpecialite(filiere, id))}</strong></li>`).join("")}
         </ul>
+        ${filiere.aVerifier ? `<p class="a-verifier">À vérifier : ${esc(filiere.aVerifier)}</p>` : ""}
         ${specifiques.length ? `
         <div class="champ">
             <label for="champ-specifique">${esc(filiere.libelleSpecifique || "Ton enseignement spécifique en Terminale")}</label>
@@ -585,7 +602,7 @@ function grilleBulletins(conteneur, profil, garderPeriode) {
                 ${matieres.filter((m) => m.id !== "eps").map((m) => `
                 <tr>
                     <td>${esc(m.nom)}</td>
-                    <td class="nombre">${m.coef}</td>
+                    <td class="nombre">${fmtCoef(m.coef)}</td>
                     ${periodesAnnee.map((p) => `
                         <td><input type="text" inputmode="decimal" class="champ-note"
                             data-annee="${annee}" data-periode="${p.cle}" data-matiere="${m.id}"
@@ -844,6 +861,8 @@ function afficherResultats(profil, apercu = false) {
             · dernier bulletin : ${esc(situations(profil)[profil.situation].toLowerCase())}
         </p>`;
 
+    if (filiere.aVerifier) html += `<p class="a-verifier">À vérifier : ${esc(filiere.aVerifier)}</p>`;
+
     if (r.manquantes.length) {
         html += `<p class="erreur">⚠️ ${r.manquantes.length} note(s) manquante(s) : le calcul ne porte que sur les notes saisies
             (${esc(r.manquantes.map((l) => l.nom + (l.type === "cc" ? " — " + l.periode : "")).join(", "))}).</p>`;
@@ -889,9 +908,9 @@ function afficherResultats(profil, apercu = false) {
             <div class="tableau-conteneur">
             <table>
                 <tr><th></th><th class="nombre">Moyenne</th><th class="nombre">Coefficients</th><th class="nombre">Points</th></tr>
-                <tr><td>Contrôle continu</td><td class="nombre">${fmt(r.moyenneCC)}</td><td class="nombre">${r.coefCC}</td><td class="nombre">${fmt(r.moyenneCC === null ? null : r.moyenneCC * r.coefCC, 1)}</td></tr>
-                <tr><td>Épreuves</td><td class="nombre">${fmt(r.moyenneEpreuves)}</td><td class="nombre">${r.coefEpreuves}</td><td class="nombre">${fmt(r.moyenneEpreuves === null ? null : r.moyenneEpreuves * r.coefEpreuves, 1)}</td></tr>
-                <tr><td><strong>Total</strong></td><td class="nombre"><strong>${fmt(note)}</strong></td><td class="nombre">${r.coefTotal}</td><td class="nombre">${fmt(r.points, 1)}</td></tr>
+                <tr><td>Contrôle continu</td><td class="nombre">${fmt(r.moyenneCC)}</td><td class="nombre">${fmtCoef(r.coefCC)}</td><td class="nombre">${fmt(r.moyenneCC === null ? null : r.moyenneCC * r.coefCC, 1)}</td></tr>
+                <tr><td>Épreuves</td><td class="nombre">${fmt(r.moyenneEpreuves)}</td><td class="nombre">${fmtCoef(r.coefEpreuves)}</td><td class="nombre">${fmt(r.moyenneEpreuves === null ? null : r.moyenneEpreuves * r.coefEpreuves, 1)}</td></tr>
+                <tr><td><strong>Total</strong></td><td class="nombre"><strong>${fmt(note)}</strong></td><td class="nombre">${fmtCoef(r.coefTotal)}</td><td class="nombre">${fmt(r.points, 1)}</td></tr>
             </table>
             </div>
         </div>`;
@@ -908,7 +927,7 @@ function afficherResultats(profil, apercu = false) {
                     <td>${esc(l.nom)}</td>
                     <td>${esc(l.periode)}</td>
                     <td class="nombre">${fmt(l.note)}</td>
-                    <td class="nombre">${l.coef}</td>
+                    <td class="nombre">${fmtCoef(l.coef)}</td>
                     <td class="nombre">${l.note === null ? "—" : fmt(l.note * l.coef, 1)}</td>
                     <td>${l.note === null ? "manquante" : l.prevision
                         ? '<span class="badge prevision">prévision</span>'
@@ -949,7 +968,7 @@ function afficherResultats(profil, apercu = false) {
             <div class="tableau-conteneur"><table>
                 <tr><th>Matière</th><th>Période</th><th class="nombre">Coef</th><th class="nombre">Gain</th></tr>
                 ${r.potentiel.map((l) => `
-                <tr><td>${esc(l.nom)}</td><td>${esc(l.periode)}</td><td class="nombre">${l.coef}</td>
+                <tr><td>${esc(l.nom)}</td><td>${esc(l.periode)}</td><td class="nombre">${fmtCoef(l.coef)}</td>
                     <td class="nombre positif">+${fmt(l.gain)}</td></tr>`).join("")}
             </table></div>`;
     }
@@ -965,7 +984,7 @@ function afficherResultats(profil, apercu = false) {
                 <tr><td>${fmt(n.cible, n.cible % 1 ? 1 : 0)}/20 — ${esc(mention(n.cible))}${n.cible === profil.objectif ? " <strong>(ton objectif)</strong>" : ""}</td>
                     <td>${texteNoteMinimale(n.note)}</td></tr>`).join("")}
             </table></div>`;
-        html += htmlMinimumParEpreuve(profil, r, restantes);
+        html += htmlMinimumParEpreuve(profil, r);
     } else {
         html += `<p class="aide">Toutes tes épreuves sont marquées comme obtenues : plus de note minimale à calculer.</p>`;
     }
@@ -1048,14 +1067,8 @@ function htmlGraphique(profil) {
         </div>`;
 }
 
-// Pour chaque épreuve restante : la note à y avoir pour atteindre l'objectif,
-// si toutes les autres notes restent comme prévu
-function htmlMinimumParEpreuve(profil, r, restantes) {
-    const lignes = restantes.map((l) => {
-        const pointsSansElle = r.points - (l.note === null ? 0 : l.note * l.coef);
-        const coefAvecElle = r.coefTotal + (l.note === null ? l.coef : 0);
-        return { ligne: l, minimum: (profil.objectif * coefAvecElle - pointsSansElle) / l.coef };
-    });
+function htmlMinimumParEpreuve(profil, r) {
+    const lignes = minimumParEpreuve(profil, r);
     return `
         <h3>Note minimale par épreuve pour ton objectif (${fmt(profil.objectif, profil.objectif % 1 ? 1 : 0)}/20)</h3>
         <p class="aide">Si toutes tes autres notes restent comme prévu, voici la note qu'il te faut dans chaque épreuve :</p>
@@ -1102,7 +1115,7 @@ function htmlEtSi(profil, r) {
         const valeur = Math.min(bornes.max, Math.max(bornes.min, depart));
         return `
             <div class="ligne-curseur">
-                <label for="curseur-${ligne.cle}">${esc(ligne.nom)} <small>coef ${ligne.coef}</small></label>
+                <label for="curseur-${ligne.cle}">${esc(ligne.nom)} <small>coef ${fmtCoef(ligne.coef)}</small></label>
                 <input type="range" id="curseur-${ligne.cle}" data-curseur="${ligne.cle}"
                     min="${bornes.min}" max="${bornes.max}" step="0.1" value="${valeur}">
                 <output data-valeur="${ligne.cle}">${ligne.note === null ? "—" : fmt(ligne.note)}</output>
@@ -1195,20 +1208,8 @@ function brancherBoutonsResultats(profil, apercu) {
     });
     document.getElementById("btn-res-exporter").addEventListener("click", () => telechargerJSON(profil, nomFichier(profil)));
     document.getElementById("btn-res-imprimer").addEventListener("click", () => window.print());
-    document.getElementById("btn-res-pdf").addEventListener("click", async (evenement) => {
-        const bouton = evenement.currentTarget;
-        bouton.disabled = true;
-        bouton.textContent = "Création du PDF…";
-        try {
-            await telechargerPDF(profil);
-        } catch (erreur) {
-            console.error(erreur);
-            alert("Impossible de créer le PDF.");
-        }
-        bouton.disabled = false;
-        bouton.textContent = "Télécharger le PDF";
-    });
-    document.getElementById("btn-res-partager").addEventListener("click", () => partager(profil));
+    document.getElementById("btn-res-pdf").addEventListener("click", () => ouvrirFenetrePDF(profil));
+    document.getElementById("btn-res-partager").addEventListener("click", () => ouvrirFenetrePartage(profil));
     document.getElementById("btn-res-accueil").addEventListener("click", allerAccueil);
 }
 
@@ -1232,10 +1233,31 @@ document.getElementById("btn-accueil").addEventListener("click", () => {
     allerAccueil();
 });
 
+// Arrivée depuis le Quizz Spécialités (…#spes=maths,nsi,pc) : nouvelle simulation déjà remplie.
+// Les 2 premières sont gardées en Terminale, la 3e (facultative) est abandonnée en fin de Première
+function ouvrirLienQuizz() {
+    const PREFIXE = "#spes=";
+    if (!location.hash.startsWith(PREFIXE)) return;
+    const connues = FILIERES.generale.specialites.map((s) => s.id);
+    const demandees = new Set(location.hash.slice(PREFIXE.length).split(","));
+    const choisies = [...demandees].filter((id) => connues.includes(id));
+    // On enlève le # pour ne pas recréer une simulation en rechargeant la page
+    history.replaceState(null, "", location.pathname);
+    if (choisies.length === 0) return;
+
+    const profil = nouveauProfil();
+    profil.specialites = choisies.slice(0, 2);
+    profil.speAbandonnee = choisies[2] || "";
+    profils.push(profil);
+    enregistrer(profil);
+    ouvrirAssistant(profil, 0);
+}
+
 const themeEnregistre = localStorage.getItem(CLE_THEME);
 appliquerTheme(
     themeEnregistre ? themeEnregistre === "sombre" : window.matchMedia("(prefers-color-scheme: dark)").matches
 );
 allerAccueil();
+ouvrirLienQuizz();
 ouvrirLienPartage();
 window.addEventListener("hashchange", ouvrirLienPartage);

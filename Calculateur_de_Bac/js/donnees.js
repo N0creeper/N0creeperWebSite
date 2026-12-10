@@ -5,7 +5,7 @@
    ===================================================================== */
 
 // Voie technologique : même contrôle continu et mêmes épreuves pour toutes les séries,
-// seules les spécialités changent.
+// seules les spécialités changent (sauf le STAV, qui a son propre contrôle continu).
 // Contrôle continu : total 40 (les maths remplacent l'enseignement scientifique)
 const CC_TECHNO = [
     { id: "hg", nom: "Histoire-Géographie", coefPremiere: 3, coefTerminale: 3 },
@@ -26,6 +26,24 @@ const EPREUVES_TECHNO = [
     { id: "oral", nom: "Grand Oral", coef: 12, annee: "terminale" },
     { id: "spe1", nom: "Spécialité 1", coef: 16, annee: "terminale" },
     { id: "spe2", nom: "Spécialité 2", coef: 16, annee: "terminale" },
+];
+
+// STAV : contrôle continu propre au ministère de l'Agriculture, total 40.
+// Source : instruction DGER/SDPFE/2026-513 du 26 août 2026 (session 2027).
+// Le texte donne un coefficient pour les deux ans (moyenne de la Première et de la Terminale) :
+// on le coupe en deux. L'EPS y est notée une fois en Première et une fois en Terminale.
+const CC_STAV = [
+    { id: "speAbandonnee", nom: "Spécialité de Première", coefPremiere: 8, coefTerminale: 0 },
+    { id: "hg", nom: "Histoire-Géographie", coefPremiere: 2, coefTerminale: 2 },
+    { id: "lva", nom: "Langue vivante A", coefPremiere: 2, coefTerminale: 2 },
+    { id: "lvb", nom: "Langue vivante B", coefPremiere: 2, coefTerminale: 2 },
+    { id: "mathsTC", nom: "Mathématiques", coefPremiere: 2, coefTerminale: 2 },
+    { id: "physiqueChimie", nom: "Physique-chimie", coefPremiere: 2, coefTerminale: 2 },
+    { id: "epsStav", nom: "EPS (note de l'année)", coefPremiere: 2, coefTerminale: 2 },
+    { id: "esc", nom: "Éducation socioculturelle", coefPremiere: 1.5, coefTerminale: 1.5 },
+    { id: "emc", nom: "EMC", coefPremiere: 1, coefTerminale: 1 },
+    { id: "tim", nom: "Technologies de l'informatique et du multimédia", coefPremiere: 1, coefTerminale: 1 },
+    { id: "ste", nom: "Sciences et techniques des équipements", coefPremiere: 0.5, coefTerminale: 0.5 },
 ];
 
 const OPTIONS_TECHNO = [
@@ -186,10 +204,13 @@ const FILIERES = {
         ],
         speTerminaleImposees: ["egh", "stcs"],
         speAbandonneeImposee: "esae",
+        // Donné par plusieurs sources (dont des lycées hôteliers), mais pas lu dans un texte officiel
+        aVerifier: "La spécialité comptée coef 8 en Première (ESAE) n'a pas pu être confirmée par un texte officiel : vérifie avec ton lycée.",
     }),
 
-    // Bac du ministère de l'Agriculture : même découpage 40 / 60 que les autres bacs techno
+    // Bac du ministère de l'Agriculture : mêmes épreuves, mais un contrôle continu différent
     stav: filiereTechno("Bac STAV", {
+        controleContinu: CC_STAV,
         specialites: [
             { id: "ts", nom: "Territoires et sociétés" },
             { id: "gra", nom: "Gestion des ressources et de l'alimentation" },
@@ -197,10 +218,13 @@ const FILIERES = {
         ],
         speTerminaleImposees: ["gra", "tt"],
         speAbandonneeImposee: "ts",
-        // Option propre à l'enseignement agricole : coef 4 sur le cycle terminal (2 + 2)
-        // d'après les lycées agricoles (pas de texte officiel trouvé)
+        // Coef 4 par option sur les deux ans (même instruction) : 2 + 2
         options: [
+            { id: "pps", nom: "Pratiques physiques et sportives", coefPremiere: 2, coefTerminale: 2 },
             { id: "hippologie", nom: "Hippologie et équitation", coefPremiere: 2, coefTerminale: 2 },
+            { id: "lvc", nom: "Langue vivante C", coefPremiere: 2, coefTerminale: 2 },
+            { id: "autreOption", nom: "Autre option du lycée agricole", coefPremiere: 2, coefTerminale: 2 },
+            { id: "engagement", nom: "Engagement citoyen", coefPremiere: 2, coefTerminale: 2 },
         ],
     }),
 };
@@ -265,13 +289,15 @@ const OBJECTIFS = [
 ];
 
 // Calendrier officiel de la session 2027 (métropole) : note de service du 24/08/2026, BO spécial n° 2 du 25/08/2026
+// classe : qui passe l'épreuve. Les Premières de juin 2027 passent leurs épreuves anticipées pour le bac 2028
+// (les Terminales du bac 2027 les ont passées en juin 2026).
 const CALENDRIER_BAC = [
-    { nom: "Philosophie", debut: "2027-06-14" },
-    { nom: "Français écrit (épreuve anticipée)", debut: "2027-06-15" },
-    { nom: "Épreuves de spécialité", debut: "2027-06-16", fin: "2027-06-18" },
-    { nom: "Mathématiques (épreuve anticipée)", debut: "2027-06-21" },
-    { nom: "Grand Oral", debut: "2027-06-21", fin: "2027-07-02" },
-    { nom: "Résultats du bac", debut: "2027-07-06" },
+    { nom: "Philosophie", classe: "terminale", debut: "2027-06-14" },
+    { nom: "Français écrit", classe: "premiere", debut: "2027-06-15" },
+    { nom: "Épreuves de spécialité", classe: "terminale", debut: "2027-06-16", fin: "2027-06-18" },
+    { nom: "Mathématiques", classe: "premiere", debut: "2027-06-21" },
+    { nom: "Grand Oral", classe: "terminale", debut: "2027-06-21", fin: "2027-07-02" },
+    { nom: "Résultats du bac", classe: "terminale", debut: "2027-07-06" },
 ];
 
 // Profil d'exemple (bouton « Essayer avec un exemple » sur l'accueil)

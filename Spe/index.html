@@ -7,6 +7,7 @@
     <link rel="icon" href="../Images/favicon.ico">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="image.js" defer></script>
     <script src="script.js" defer></script>
     <meta name="description" content="Le meilleur moyen de choisir vos spécialités au lycée.">
 
@@ -36,23 +37,57 @@
         <h1>Quizz Spécialités Lycée</h1>
 
         <div id="Start">
-            <p>Quelles spécialités sont faites pour vous ?</p>
-            <button id="startbutton">Le savoir</button>
+            <p>Quelles spécialités sont faites pour toi ?</p>
+            <button id="reprendre" hidden></button>
+            <fieldset>
+                <legend>Les spécialités de ton lycée</legend>
+                <p class="note">Décoche celles que ton lycée ne propose pas : le quizz s'adapte.</p>
+                <div id="lycee"></div>
+                <button id="toutCocher" class="discret" type="button">Tout décocher</button>
+                <p id="erreurLycee" class="note" role="alert" hidden>Coche au moins 3 spécialités pour commencer.</p>
+            </fieldset>
+            <button id="courte">Version courte</button>
+            <button id="longue">Version complète</button>
         </div>
 
-        <div id="Question" style="display:none;">
-            <h2 id="Titre">Question</h2>
+        <div id="Question" hidden>
             <p id="NumeroQuestion">Question 1</p>
+            <progress id="progression" value="0" max="1" aria-label="Avancement du quizz"></progress>
+            <h2 id="Titre">Question</h2>
             <button id="RéponseA">Totalement d'accord</button>
             <button id="RéponseB">D'accord</button>
             <button id="RéponseC">Neutre</button>
             <button id="RéponseD">Peu d'accord</button>
             <button id="RéponseE">Pas d'accord</button>
+            <div>
+                <button id="precedent" class="discret">← Question précédente</button>
+            </div>
         </div>
 
-        <div id="Fin" style="display:none;">
+        <div id="Fin" hidden>
             <h2>Résultats par spécialité :</h2>
             <div id="Resultats"></div>
+            <p id="conseilCourte" class="note" hidden>Résultat de la version courte : la version complète est plus précise.</p>
+
+            <h3>Pourquoi ces 3 spécialités ?</h3>
+            <div id="Explications"></div>
+
+            <a id="versCalcbac" class="bouton" href="../Calculateur_de_Bac/index.html">Simuler mon bac</a>
+            <p id="detailCalcbac" class="note"></p>
+
+            <button id="creerImage" class="discret">Créer une image à partager</button>
+            <p id="erreurImage" class="note" role="alert" hidden>Impossible de créer l'image dans ce navigateur.</p>
+            <div id="blocImage" hidden>
+                <img id="apercuImage" alt="">
+                <div>
+                    <button id="partagerImage" class="bouton" hidden>Partager</button>
+                    <a id="telechargerImage" class="bouton" download="mes-spes.png">Télécharger</a>
+                </div>
+            </div>
+            <div>
+                <button id="corriger" class="discret">← Dernière question</button>
+                <button id="recommencer" class="discret">Recommencer</button>
+            </div>
         </div>
     </div>
 </body>

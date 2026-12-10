@@ -22,7 +22,7 @@ const projects = [
         id: "button",
         title: "Le Jeu du Bouton",
         desc: "Un jeu très simple et pas du tout rageant.",
-        img: "Images/Button.png",
+        img: "Images/Bouton.svg",
         link: "Buttun/index.html",
         color: "#bbffff",
         tags: ["Site", "Jeu"],
@@ -32,7 +32,7 @@ const projects = [
         id: "stalinatrice",
         title: "Stalinatrice",
         desc: "Une calculatrice soviétique.",
-        img: "Images/Stalinatrice.png",
+        img: "Images/Stalinatrice-carte.webp",
         link: "Stalinatrice/index.html",
         color: "#cc0000",
         tags: ["Site"],
@@ -42,7 +42,7 @@ const projects = [
         id: "flag",
         title: "Trouvez le Drapeau",
         desc: "Un jeu sans aucun piège.",
-        img: "Images/Flag.webp",
+        img: "Images/Flag.svg",
         link: "Flag/index.html",
         color: "#44ff44",
         tags: ["Site", "Jeu"],
@@ -105,6 +105,11 @@ const projects = [
 ];
 
 const changelog = [
+    {
+        version: "v1.5.0",
+        date: "10/12/2026",
+        text: "Calculateur de Bac : nouveau PDF avec options, nom retiré des liens de partage, coefficients du STAV corrigés. Quizz Spécialités : toutes les questions refaites, choix des spécialités de ton lycée, version courte, retour en arrière, explications du top 3, image à partager et simulation du bac en un clic. Records dans le Jeu du Bouton, clavier dans la Stalinatrice, nouvelles images sur le hub."
+    },
     {
         version: "v1.4.0",
         date: "08/12/2026",

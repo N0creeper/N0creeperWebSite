@@ -20,6 +20,11 @@ function fmt(nombre, decimales = 2) {
     return nombre.toLocaleString("fr-FR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
 }
 
+// Coefficient à la française : 3 → "3", 1.5 → "1,5"
+function fmtCoef(coef) {
+    return String(Math.round(coef * 100) / 100).replace(".", ",");
+}
+
 // Lit une note saisie : "" → null, texte invalide ou hors [0;20] → undefined
 function lireNote(valeur) {
     const texte = String(valeur).trim().replace(",", ".");
@@ -206,6 +211,16 @@ function noteMinimalePourCible(lignes, cible) {
     const coefTotal = coefRestant + somme(fixes, (l) => l.coef);
     const pointsFixes = somme(fixes, (l) => l.note * l.coef);
     return (cible * coefTotal - pointsFixes) / coefRestant;
+}
+
+// Pour chaque épreuve restante : la note à y avoir pour atteindre l'objectif,
+// si toutes les autres notes restent comme prévu
+function minimumParEpreuve(profil, r) {
+    return r.lignes.filter((l) => l.type === "epreuve" && l.prevision).map((l) => {
+        const pointsSansElle = r.points - (l.note === null ? 0 : l.note * l.coef);
+        const coefAvecElle = r.coefTotal + (l.note === null ? l.coef : 0);
+        return { ligne: l, minimum: (profil.objectif * coefAvecElle - pointsSansElle) / l.coef };
+    });
 }
 
 function calculerResultat(profil, ajustements = {}) {

@@ -82,6 +82,23 @@ function c() {
   afficherExpression();
 }
 
+// Efface le dernier caractère tapé (ou le dernier opérateur, s'il n'y a pas de nombre en cours)
+function effacer() {
+  if (résultatAffiché) {
+    // Un résultat s'efface en entier
+    nombreactuel = "";
+    résultatAffiché = false;
+  } else if (nombreactuel !== "") {
+    // Nombre du type 1e+21 (ancien résultat) : en couper un bout n'aurait pas de sens
+    nombreactuel = nombreactuel.includes("e") ? "" : nombreactuel.slice(0, -1);
+  } else if (expression.length) {
+    expression.pop();
+    nombreactuel = expression.pop();
+    afficherExpression();
+  }
+  affichage.innerText = nombreactuel;
+}
+
 // Ligne du haut : le calcul en attente (sans le dernier opérateur), et l'opérateur à côté
 function afficherExpression() {
   nombrep.innerText = expression.slice(0, -1).join(" ");
@@ -235,3 +252,35 @@ document.getElementById("pu").onclick = puissance;
 document.getElementById("cos").onclick = cos;
 document.getElementById("sin").onclick = sin;
 document.getElementById("tan").onclick = tan;
+document.getElementById("effacer").onclick = effacer;
+
+// Clavier : chiffres, + - * / ^, virgule ou point, Entrée (=), Retour arrière, Échap (C)
+const TOUCHES = {
+  "+": plus,
+  "-": moins,
+  "*": fois,
+  "x": fois,
+  "/": diviser,
+  "^": puissance,
+  ",": v,
+  ".": v,
+  "=": operation,
+  "Enter": operation,
+  "Backspace": effacer,
+  "Escape": c,
+  "Delete": c,
+};
+
+document.addEventListener("keydown", (événement) => {
+  if (événement.ctrlKey || événement.altKey || événement.metaKey) return;
+  // Entrée sur le bouton HUB ou musique : on laisse le bouton faire son travail
+  if (événement.key === "Enter" && événement.target.closest("a, #playButton")) return;
+
+  let action = TOUCHES[événement.key];
+  if (/^[0-9]$/.test(événement.key)) action = () => ajouterChiffre(événement.key);
+  // Clavier français : ^ est une touche « morte » (elle attend une lettre pour faire ê, î…)
+  if (événement.key === "Dead" && événement.code === "BracketLeft" && !événement.shiftKey) action = puissance;
+  if (!action) return;
+  événement.preventDefault();
+  action();
+});

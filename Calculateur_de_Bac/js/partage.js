@@ -17,8 +17,13 @@ function depuisBase64Url(texte) {
 }
 
 // Compresse si le navigateur sait le faire (lien plus court). Préfixe : z = compressé, j = brut
-async function encoderProfil(profil) {
+// Le prénom et le nom ne partent dans le lien que si on le demande (avecNom)
+async function encoderProfil(profil, avecNom = false) {
     const { id, dateModif, noteEstimee, ...donnees } = profil;
+    if (!avecNom) {
+        delete donnees.nom;
+        delete donnees.prenom;
+    }
     const octets = new TextEncoder().encode(JSON.stringify(donnees));
     if (window.CompressionStream) {
         const flux = new Blob([octets]).stream().pipeThrough(new CompressionStream("deflate-raw"));
@@ -38,16 +43,32 @@ async function decoderProfil(code) {
     return profil;
 }
 
-async function partager(profil) {
-    const bouton = document.getElementById("btn-res-partager");
-    const lien = location.origin + location.pathname + PREFIXE_PARTAGE + (await encoderProfil(profil));
-    try {
-        await navigator.clipboard.writeText(lien);
-        bouton.textContent = "Lien copié ✓";
-        setTimeout(() => (bouton.textContent = "Partager"), 2000);
-    } catch {
-        prompt("Copie ce lien pour partager ta simulation :", lien);
-    }
+function ouvrirFenetrePartage(profil) {
+    const aUnNom = Boolean((profil.prenom + profil.nom).trim());
+    const fenetre = ouvrirFenetre("Partager ma simulation", `
+        <p class="aide">Toute personne qui a le lien peut voir tes notes, ta filière et ton objectif.</p>
+        ${aUnNom ? `
+        <label class="ligne-case"><input type="checkbox" id="partage-nom">
+            Inclure mon nom (${esc(nomAffiche(profil))})</label>` : ""}
+        <div class="actions-fenetre">
+            <button class="btn" data-fermer>Fermer</button>
+            <button class="btn principal" id="partage-copier">Copier le lien</button>
+        </div>`);
+    const bouton = fenetre.querySelector("#partage-copier");
+    const caseNom = fenetre.querySelector("#partage-nom");
+
+    bouton.addEventListener("click", async () => {
+        const code = await encoderProfil(profil, Boolean(caseNom?.checked));
+        const lien = location.origin + location.pathname + PREFIXE_PARTAGE + code;
+        try {
+            await navigator.clipboard.writeText(lien);
+            bouton.textContent = "Lien copié ✓";
+        } catch {
+            prompt("Copie ce lien pour partager ta simulation :", lien);
+        }
+    });
+    // Le lien déjà copié ne correspond plus au choix : il faut le recopier
+    caseNom?.addEventListener("change", () => (bouton.textContent = "Copier le lien"));
 }
 
 // Ouverture d'un lien partagé : aperçu des résultats + bouton pour l'ajouter
